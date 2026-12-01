@@ -125,6 +125,7 @@ public final class Constants {
     // ---- Setpoints (keep them below MAX_HEIGHT, they are clamped to it)
 
     public static final Distance PICKUP = Inches.of(0.0);
+    public static final Distance FEED = Inches.of(0.75); // TODO measure
     public static final Distance OVEN = Inches.of(0.25); // TODO measure
     public static final Distance L1 = Inches.of(0.5); // TODO measure
     public static final Distance L2 = Inches.of(1.0); // TODO measure
@@ -242,6 +243,7 @@ public final class Constants {
 
     // ---- Setpoints (keep them between MIN_ANGLE and MAX_ANGLE, they are clamped to it)
     public static final Angle INTAKE = Degrees.of(5); // TODO measure
+    public static final Angle FEED = Degrees.of(10); // TODO measure
     public static final Angle OVEN = Degrees.of(15); // TODO measure
     public static final Angle SCORE = Degrees.of(25); // TODO measure
 
