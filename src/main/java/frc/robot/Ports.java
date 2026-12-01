@@ -5,7 +5,7 @@ import com.ctre.phoenix6.CANBus;
 public class Ports {
   public static final CANBus kRoboRioCANBus = new CANBus("rio");
 
-   // Talon FX IDs
+  // Talon FX IDs
   public static final int kElevatorLeader = 10;
   public static final int kElevatorFollower = 11;
   public static final int kManipulator = 21;
