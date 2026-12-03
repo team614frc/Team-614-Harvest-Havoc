@@ -3,20 +3,20 @@
     "front": 13,
     "left": -13
   },
-  "absoluteEncoderOffset": 11,
+  "absoluteEncoderOffset": 252,
   "drive": {
     "type": "krakenx60",
     "id": 7,
-    "canbus": "rio"
+    "canbus": "canivore"
   },
   "angle": {
     "type": "krakenx44",
     "id": 8,
-    "canbus": "rio"
+    "canbus": "canivore"
   },
   "encoder": {
     "type": "thrifty",
-    "id": 2,
+    "id": 0,
     "canbus": null
   },
   "inverted": {

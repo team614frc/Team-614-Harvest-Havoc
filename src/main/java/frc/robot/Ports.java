@@ -2,7 +2,7 @@ package frc.robot;
 
 import com.ctre.phoenix6.CANBus;
 
-public class Ports {
+public final class Ports {
   public static final CANBus kRoboRioCANBus = new CANBus("rio");
 
   // Talon FX IDs
