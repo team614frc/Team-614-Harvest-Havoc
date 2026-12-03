@@ -76,7 +76,7 @@ public class RobotContainer {
     // Releasing the trigger cancels everything and the codriver sticks take over again.
     driverXbox.leftTrigger().whileTrue(pickupCommand());
     // Left bumper = elevator to feed AND pivot to feed AND rollers intake
-    codriverXbox.leftBumper().whileTrue(feedCommand());
+    driverXbox.leftBumper().whileTrue(feedCommand());
 
     // Right trigger held = outtake / score. The codriver sets the height and angle (X/Y/B),
     // and the driver just spits the piece out.

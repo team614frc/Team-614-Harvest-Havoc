@@ -82,8 +82,8 @@ public final class Constants {
     public static final boolean INVERTED = false; // verify on blocks
 
     // ---- Mechanism
-    // Motor turns per turn of the output shaft (20:1 gearbox). Dimensionless.
-    public static final double GEAR_RATIO = 20.0;
+    // Motor turns per turn of the output shaft (4:1 gearbox). Dimensionless.
+    public static final double GEAR_RATIO = 5.0;
     // Radius of the drum the cable/chain wraps on. Height <-> rotations conversion uses this.
     // If the elevator is cascade/continuous rigged, use the EFFECTIVE radius (carriage travel
     // per spool turn / 2*pi).
