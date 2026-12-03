@@ -16,6 +16,7 @@ import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
+import com.ctre.phoenix6.signals.InvertedValue;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
@@ -46,6 +47,32 @@ public final class Constants {
     public static final double MAX_SPEED = Units.feetToMeters(17.5); // 17.5 ft/s
   }
 
+  public static class ManipulatorConstants {
+    public static final InvertedValue MOTOR_INVERTED = InvertedValue.CounterClockwise_Positive;
+
+    public static final Current STATOR_CURRENT_LIMIT = Amps.of(40);
+    public static final Current SUPPLY_CURRENT_LIMIT = Amps.of(40);
+
+    // Roller voltages. These are the starting values; both can be changed live on the dashboard
+    // (Manipulator/Intake Volts, Manipulator/Outtake Volts), then copied here.
+    // Both are positive magnitudes: the subsystem applies the sign (outtake runs negative).
+    // (0.6 V is roughly the old 5% duty cycle on a 12 V battery.)
+    public static final Voltage INTAKE_VOLTAGE = Volts.of(0.6);
+    public static final Voltage OUTTAKE_VOLTAGE = Volts.of(0.6);
+    public static final Voltage REST_VOLTAGE = Volts.of(0);
+
+    // Caps on the live dashboard values and on the motor's peak voltage, so nothing can ever send
+    // full power
+    public static final Voltage MAX_VOLTAGE = Volts.of(6.0);
+
+    // Game piece detection: the motor must be driven at least this hard in the intake direction...
+    // (keep this BELOW INTAKE_VOLTAGE or detection can never trigger)
+    public static final Voltage MIN_OUTPUT = Volts.of(0.3);
+    // ...while drawing at least this much stator current.
+    public static final Current MIN_CURRENT = Amps.of(20);
+    public static final Time GAME_PIECE_DEBOUNCE = Seconds.of(0.1);
+  }
+
   public static class ElevatorConstants {
     // ---- Wiring / direction
     public static final boolean HAS_FOLLOWER = true; // false only for one-motor bench tests
@@ -55,8 +82,8 @@ public final class Constants {
     public static final boolean INVERTED = false; // verify on blocks
 
     // ---- Mechanism
-    // Motor turns per turn of the output shaft (20:1 gearbox). Dimensionless.
-    public static final double GEAR_RATIO = 20.0;
+    // Motor turns per turn of the output shaft (5:1 gearbox). Dimensionless.
+    public static final double GEAR_RATIO = 5.0;
     // Radius of the drum the cable/chain wraps on. Height <-> rotations conversion uses this.
     // If the elevator is cascade/continuous rigged, use the EFFECTIVE radius (carriage travel
     // per spool turn / 2*pi).
@@ -98,6 +125,7 @@ public final class Constants {
     // ---- Setpoints (keep them below MAX_HEIGHT, they are clamped to it)
 
     public static final Distance PICKUP = Inches.of(0.0);
+    public static final Distance FEED = Inches.of(0.75); // TODO measure
     public static final Distance OVEN = Inches.of(0.25); // TODO measure
     public static final Distance L1 = Inches.of(0.5); // TODO measure
     public static final Distance L2 = Inches.of(1.0); // TODO measure
@@ -215,6 +243,7 @@ public final class Constants {
 
     // ---- Setpoints (keep them between MIN_ANGLE and MAX_ANGLE, they are clamped to it)
     public static final Angle INTAKE = Degrees.of(5); // TODO measure
+    public static final Angle FEED = Degrees.of(10); // TODO measure
     public static final Angle OVEN = Degrees.of(15); // TODO measure
     public static final Angle SCORE = Degrees.of(25); // TODO measure
 

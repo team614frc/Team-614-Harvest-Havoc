@@ -66,6 +66,7 @@ public class Elevator extends SubsystemBase {
   private static final String kDownKey = "Elevator Manual Down Volts";
   private static final String kHoldKey = "Elevator Hold Volts";
   private static final String kPickupKey = "Elevator Tuning/Pickup (in)";
+  private static final String kFeedKey = "Elevator Tuning/Feed (in)";
   private static final String kOvenKey = "Elevator Tuning/Oven (in)";
   private static final String kL1Key = "Elevator Tuning/L1 (in)";
   private static final String kL2Key = "Elevator Tuning/L2 (in)";
@@ -138,6 +139,7 @@ public class Elevator extends SubsystemBase {
     SmartDashboard.putNumber(kDownKey, ElevatorConstants.MANUAL_DOWN.in(Volts));
     SmartDashboard.putNumber(kHoldKey, ElevatorConstants.HOLD.in(Volts));
     SmartDashboard.putNumber(kPickupKey, ElevatorConstants.PICKUP.in(Inches));
+    SmartDashboard.putNumber(kFeedKey, ElevatorConstants.FEED.in(Inches));
     SmartDashboard.putNumber(kOvenKey, ElevatorConstants.OVEN.in(Inches));
     SmartDashboard.putNumber(kL1Key, ElevatorConstants.L1.in(Inches));
     SmartDashboard.putNumber(kL2Key, ElevatorConstants.L2.in(Inches));
@@ -462,6 +464,10 @@ public class Elevator extends SubsystemBase {
     }
     return goToPosition(() -> maxHeight().minus(ElevatorConstants.TOP_MARGIN))
         .withName("Elevator Top");
+  }
+
+  public Command goToFeed() {
+    return goToTunable(kFeedKey, ElevatorConstants.FEED).withName("Elevator Feed");
   }
 
   public Command goToOven() {
