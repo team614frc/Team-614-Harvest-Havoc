@@ -21,8 +21,8 @@ public class RobotContainer {
 
   // When false, every setpoint button is ignored and only the manual (voltage) sticks work.
   private boolean setpointsEnabled = true;
+  private boolean manualEnabled = true;
   private final Trigger setpointsOn = new Trigger(() -> setpointsEnabled);
-
 
   // Subsystems
   private final Swerve drivebase = new Swerve();
@@ -68,6 +68,8 @@ public class RobotContainer {
 
     // Default command: drive with the sticks
     drivebase.setDefaultCommand(drivebase.driveFieldOriented(driveAngularVelocity));
+    manipulatorPivot.setDefaultCommand(
+        manipulatorPivot.manualControl(() -> manualEnabled ? -codriverXbox.getLeftY() : 0.0));
 
     // Start = zero gyro
     driverXbox.start().onTrue(Commands.runOnce(drivebase::zeroGyro));
@@ -84,7 +86,6 @@ public class RobotContainer {
     // Left bumper = elevator to feed AND pivot to feed AND rollers intake
     driverXbox.leftBumper().and(setpointsOn).whileTrue(feedCommand());
 
-
     // Right trigger held = outtake / score. The codriver sets the height and angle (X/Y/B),
     // and the driver just spits the piece out.
     driverXbox.rightTrigger().whileTrue(manipulator.outtake());
@@ -92,13 +93,12 @@ public class RobotContainer {
     // ---------------------------------------------------------------- Codriver
     // Elevator: right stick Y moves it (up = up). It is the default command, so the elevator
     // holds its position whenever the stick is centered.
-    elevator.setDefaultCommand(elevator.manualControl(() -> -codriverXbox.getRightY()));
-
+    elevator.setDefaultCommand(
+        elevator.manualControl(() -> manualEnabled ? -codriverXbox.getRightY() : 0.0));
     // Pivot: left stick Y moves it (up = toward higher angles). Default command, so the pivot
     // holds whenever the stick is centered.
     manipulatorPivot.setDefaultCommand(
-        manipulatorPivot.manualControl(() -> -codriverXbox.getLeftY()));
-
+        manipulatorPivot.manualControl(() -> manualEnabled ? -codriverXbox.getLeftY() : 0.0));
     // Combined moves (HOLD the button; releasing it cancels both and returns to the sticks)
     // A = elevator to oven AND pivot to oven
     codriverXbox.a().and(setpointsOn).whileTrue(ovenCommand());
@@ -122,18 +122,53 @@ public class RobotContainer {
     // disabled too). Do this after every power cycle.
     codriverXbox.start().onTrue(manipulatorPivot.zeroHere());
 
+    // Press both stick buttons together = toggle manual stick control on/off
+    codriverXbox
+        .leftStick()
+        .and(codriverXbox.rightStick())
+        .onTrue(
+            Commands.runOnce(
+                    () -> {
+                      manualEnabled = !manualEnabled;
+                      SmartDashboard.putBoolean("Manual Enabled", manualEnabled);
+                    })
+                .ignoringDisable(true));
+    SmartDashboard.putBoolean("Manual Enabled", manualEnabled);
+
+    // ================================================================ TEST BINDINGS
+    // Every setpoint on its own button. All are whileTrue: hold = move and hold the target,
+    // release = cancel and the stick takes back over. Uncomment ONE block at a time.
+
+    // ---------------- ELEVATOR ONLY (pivot untouched) ----------------
+    // codriverXbox.a().whileTrue(elevator.goToOven());
+    // codriverXbox.x().whileTrue(elevator.goToL1());
+    // codriverXbox.y().whileTrue(elevator.goToL2());
+    // codriverXbox.b().whileTrue(elevator.goToL3());
+    // codriverXbox.povLeft().whileTrue(elevator.goToFeed());
+    // codriverXbox.povRight().whileTrue(elevator.goToPickup());
+
+    // ---------------- PIVOT ONLY (elevator untouched) ----------------
+    // codriverXbox.a().whileTrue(manipulatorPivot.goToOven());
+    // codriverXbox.b().whileTrue(manipulatorPivot.goToScore());
+    // codriverXbox.x().whileTrue(manipulatorPivot.goToIntake());
+    // codriverXbox.y().whileTrue(manipulatorPivot.goToFeed());
+
+    // ---------------- ROLLERS ONLY ----------------
+    // codriverXbox.leftTrigger().whileTrue(manipulator.intake());
+    // codriverXbox.rightTrigger().whileTrue(manipulator.outtake());
+
     // LB + RB together = toggle setpoints on/off (two buttons so it can't be hit by accident)
-codriverXbox
-    .leftBumper()
-    .and(codriverXbox.rightBumper())
-    .onTrue(
-        Commands.runOnce(
-                () -> {
-                  setpointsEnabled = !setpointsEnabled;
-                  SmartDashboard.putBoolean("Setpoints Enabled", setpointsEnabled);
-                })
-            .ignoringDisable(true));
-SmartDashboard.putBoolean("Setpoints Enabled", setpointsEnabled);
+    codriverXbox
+        .leftBumper()
+        .and(codriverXbox.rightBumper())
+        .onTrue(
+            Commands.runOnce(
+                    () -> {
+                      setpointsEnabled = !setpointsEnabled;
+                      SmartDashboard.putBoolean("Setpoints Enabled", setpointsEnabled);
+                    })
+                .ignoringDisable(true));
+    SmartDashboard.putBoolean("Setpoints Enabled", setpointsEnabled);
   }
 
   // ------------------------------------------------------------------ Combined moves
