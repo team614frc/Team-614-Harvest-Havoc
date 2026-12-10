@@ -110,14 +110,15 @@ public class ManipulatorPivot extends SubsystemBase {
       new SlewRateLimiter(PivotConstants.MANUAL_RAMP_VOLTS_PER_SEC);
 
   // Last Motion Magic target sent (used by atSetpoint() so autos know when a move has arrived)
-  private Angle activeTarget = PivotConstants.MIN_ANGLE;
+  private Angle activeTarget = PivotConstants.MAX_ANGLE;
 
   /** Creates a new ManipulatorPivot. */
   public ManipulatorPivot() {
     buildConfig();
     applyConfig(pivotMotor);
 
-    // Note: position is deliberately NOT reset here (see the class comment).
+    // The pivot starts each power-up resting at its upper stop, so tell the motor where it is.
+    pivotMotor.setPosition(PivotConstants.MAX_ANGLE);
 
     // Live-adjustable on the dashboard (clamped where they are read)
     SmartDashboard.putNumber(kRaiseKey, PivotConstants.MANUAL_RAISE.in(Volts));
