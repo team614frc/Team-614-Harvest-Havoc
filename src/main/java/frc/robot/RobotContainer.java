@@ -11,6 +11,8 @@ import swervelib.SwerveInputStream;
 import edu.wpi.first.math.controller.PIDController;
 import frc.robot.lib.BLine.FollowPath;
 
+import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.lib.BLine.Path;
 
 public class RobotContainer {
 
@@ -27,6 +29,14 @@ FollowPath.Builder pathBuilder = new FollowPath.Builder(
     new PIDController(0.2, 0.0, 0.0)
 ).withDefaultShouldFlip()
  .withTRatioBasedTranslationHandoffs(true);
+
+
+Path firstStraight = new Path("first-straight");
+Command firstAuto = pathBuilder
+    .withPoseReset(drivebase.getSwerveDrive()::resetOdometry)
+    .build(firstStraight);
+    
+
 
   private final CommandXboxController driverXbox =
       new CommandXboxController(OperatorConstants.DRIVER_CONTROLLER_PORT);
@@ -51,6 +61,10 @@ FollowPath.Builder pathBuilder = new FollowPath.Builder(
 
   public RobotContainer() {
     configureBindings();
+
+    
+// Builder options persist. Clear this before building any later path command.
+pathBuilder.withPoseReset(ignored -> {});
   }
 
   private void configureBindings() {
