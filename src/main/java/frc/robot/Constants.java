@@ -46,6 +46,23 @@ public final class Constants {
     public static final double MAX_SPEED = Units.feetToMeters(17.5); // 17.5 ft/s
   }
 
+  /** BLine path following (https://docs.bline.run). Starting values from the BLine quick start. */
+  public static class PathFollowingConstants {
+    // Exported BLine Web autos live in src/main/deploy/autos (config.json + paths/*.json).
+    public static final String AUTOS_DIR = "autos";
+
+    // Feedback gains. Translation: m/s per m of error. Rotation: rad/s per rad of error.
+    // Cross-track: pulls the robot back onto the line between waypoints.
+    public static final double TRANSLATION_P = 2.0;
+    public static final double ROTATION_P = 1.0;
+    public static final double CROSS_TRACK_P = 0.2;
+
+    // Slow, safe limits for the built-in test path. Raise them once the robot tracks well.
+    public static final double TEST_MAX_VELOCITY_MPS = 0.5;
+    public static final double TEST_END_TRANSLATION_TOLERANCE_M = 0.05;
+    public static final double TEST_END_ROTATION_TOLERANCE_DEG = 3.0;
+  }
+
   public static class ElevatorConstants {
     // ---- Wiring / direction
     public static final boolean HAS_FOLLOWER = true; // false only for one-motor bench tests
