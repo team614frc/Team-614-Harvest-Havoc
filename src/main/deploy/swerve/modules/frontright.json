@@ -1,26 +1,26 @@
 {
   "location": {
-    "front": 13.5,
-    "left": -12.75
+    "front": 13,
+    "left": -13
   },
-  "absoluteEncoderOffset": 252,
+  "absoluteEncoderOffset": 167,
   "drive": {
     "type": "krakenx60",
-    "id": 7,
-    "canbus": "canivore"
+    "id": 1,
+    "canbus": "Drive Train"
   },
   "angle": {
-    "type": "krakenx60",
-    "id": 8,
-    "canbus": "canivore"
+    "type": "krakenx44",
+    "id": 2,
+    "canbus": "Drive Train"
   },
   "encoder": {
     "type": "thrifty",
-    "id": 0,
+    "id": 2,
     "canbus": null
   },
   "inverted": {
-    "drive": false,
+    "drive": true,
     "angle": true
   },
   "absoluteEncoderInverted": false
