@@ -2,6 +2,10 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.Seconds;
 
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -9,10 +13,15 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.OperatorConstants;
+import frc.robot.Constants.PathFollowingConstants;
 import frc.robot.Constants.PivotConstants;
+import frc.robot.lib.BLine.FollowPath;
+import frc.robot.lib.BLine.Path;
 import frc.robot.subsystems.Elevator;
 import frc.robot.subsystems.ManipulatorPivot;
 import frc.robot.subsystems.Swerve;
+import java.io.File;
+import java.util.Arrays;
 import swervelib.SwerveInputStream;
 
 public class RobotContainer {
@@ -29,6 +38,23 @@ public class RobotContainer {
 
   // The list of autos shown on the dashboard
   private final SendableChooser<Command> autoChooser = new SendableChooser<>();
+
+  /**
+   * BLine path follower for the drivetrain. Speeds in and out are ROBOT-relative. Paths are drawn
+   * for the blue alliance and flipped automatically on red. Builder options persist between build()
+   * calls, so always build through {@link #followPath}.
+   */
+  private final FollowPath.Builder pathBuilder =
+      new FollowPath.Builder(
+              drivebase,
+              drivebase::getPose,
+              drivebase::getRobotVelocity,
+              drivebase::drive,
+              new PIDController(PathFollowingConstants.TRANSLATION_P, 0.0, 0.0),
+              new PIDController(PathFollowingConstants.ROTATION_P, 0.0, 0.0),
+              new PIDController(PathFollowingConstants.CROSS_TRACK_P, 0.0, 0.0))
+          .withDefaultShouldFlip()
+          .withTRatioBasedTranslationHandoffs(true);
 
   /** Field-relative drive, rotation controlled by the right stick. */
   private final SwerveInputStream driveAngularVelocity =
@@ -167,7 +193,64 @@ public class RobotContainer {
             toSetpoint(elevator.goToPickup()),
             Commands.waitSeconds(1.0), // pretend to pick something up
             toSetpoint(elevator.goToTop())));
+    addBLineAutos();
+
     SmartDashboard.putData("Auto Chooser", autoChooser);
+  }
+
+  // ------------------------------------------------------------------ BLine path following
+
+  /**
+   * Adds the BLine autos to the chooser: a built-in test path, plus one option for every path
+   * exported from BLine Web into src/main/deploy/autos/paths.
+   */
+  private void addBLineAutos() {
+    // Built-in test path from the BLine quick start: 1 m straight forward at 0.5 m/s, facing 0 deg.
+    // Needs no deploy files, so it is a safe first test that the drivetrain is wired correctly.
+    Path testPath =
+        new Path(
+            new Path.PathConstraints()
+                .setMaxVelocityMetersPerSec(PathFollowingConstants.TEST_MAX_VELOCITY_MPS)
+                .setEndTranslationToleranceMeters(
+                    PathFollowingConstants.TEST_END_TRANSLATION_TOLERANCE_M)
+                .setEndRotationToleranceDeg(PathFollowingConstants.TEST_END_ROTATION_TOLERANCE_DEG),
+            new Path.Waypoint(1.0, 0.8, Rotation2d.fromDegrees(0)),
+            new Path.Waypoint(2.0, 0.8, Rotation2d.fromDegrees(0)));
+    autoChooser.addOption("BLine: Test Straight (1 m)", followPath(testPath, true));
+
+    // Exported paths: src/main/deploy/autos/paths/<name>.json -> "BLine: <name>"
+    File pathsDir =
+        new File(
+            new File(Filesystem.getDeployDirectory(), PathFollowingConstants.AUTOS_DIR), "paths");
+    File[] files = pathsDir.listFiles((dir, name) -> name.endsWith(".json"));
+    if (files == null) {
+      return; // nothing exported yet
+    }
+    Arrays.sort(files);
+    for (File file : files) {
+      String name = file.getName().substring(0, file.getName().length() - ".json".length());
+      try {
+        Path path = new Path(name);
+        if (!path.isValid()) {
+          DriverStation.reportError("BLine path is invalid, skipped: " + name, false);
+          continue;
+        }
+        autoChooser.addOption("BLine: " + name, followPath(path, true));
+      } catch (Exception e) {
+        DriverStation.reportError("Could not load BLine path " + name + ": " + e, false);
+      }
+    }
+  }
+
+  /**
+   * Builds a command that drives the path. With resetPose, odometry is reset to the (alliance
+   * flipped) start of the path when the command starts: use it on the FIRST path of an auto only.
+   */
+  private Command followPath(Path path, boolean resetPose) {
+    pathBuilder.withPoseReset(resetPose ? drivebase::resetOdometry : pose -> {});
+    Command command = pathBuilder.build(path);
+    pathBuilder.withPoseReset(pose -> {}); // options persist, so clear it for the next build
+    return command;
   }
 
   /**
