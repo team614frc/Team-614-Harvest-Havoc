@@ -5,11 +5,28 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.subsystems.Swerve;
+import swervelib.SwerveDrive;
 import swervelib.SwerveInputStream;
+
+import edu.wpi.first.math.controller.PIDController;
+import frc.robot.lib.BLine.FollowPath;
+
 
 public class RobotContainer {
 
   private final Swerve drivebase = new Swerve();
+  private final SwerveDrive swerveDrive = drivebase.getSwerveDrive();
+
+FollowPath.Builder pathBuilder = new FollowPath.Builder(
+    drivebase,
+    swerveDrive::getPose,
+    swerveDrive::getRobotVelocity,
+    swerveDrive::drive,
+    new PIDController(2.0, 0.0, 0.0),
+    new PIDController(1.0, 0.0, 0.0),
+    new PIDController(0.2, 0.0, 0.0)
+).withDefaultShouldFlip()
+ .withTRatioBasedTranslationHandoffs(true);
 
   private final CommandXboxController driverXbox =
       new CommandXboxController(OperatorConstants.DRIVER_CONTROLLER_PORT);
