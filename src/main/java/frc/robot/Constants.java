@@ -98,6 +98,7 @@ public final class Constants {
     // ---- Setpoints (keep them below MAX_HEIGHT, they are clamped to it)
 
     public static final Distance PICKUP = Inches.of(0.0);
+    public static final Distance PICKUP_DIP = Inches.of(0.1); // TODO measure
     public static final Distance OVEN = Inches.of(0.25); // TODO measure
     public static final Distance L1 = Inches.of(0.5); // TODO measure
     public static final Distance L2 = Inches.of(1.0); // TODO measure

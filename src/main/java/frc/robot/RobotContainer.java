@@ -115,9 +115,16 @@ public class RobotContainer {
   // own: both keep holding their targets (Motion Magic) until the button is released.
 
   /** Elevator down to pickup and pivot down to the intake angle. */
+
+  /**
+   * Elevator to pickup, pivot down to the intake angle, and rollers intake until a piece is held.
+   * Once the elevator and pivot have arrived, the elevator dips slightly to spear the piece. All of
+   * it holds until the trigger is released.
+   */
   private Command pickupCommand() {
-    return Commands.parallel(elevator.goToPickup(), manipulatorPivot.goToIntake())
-        .withName("Pickup");
+    return Commands.parallel(
+        elevator.goToPickupSpear(manipulatorPivot::atSetpoint),
+        manipulatorPivot.goToIntake().withName("Pickup"));
   }
 
   /** Elevator up to the oven height and pivot to the oven angle. */

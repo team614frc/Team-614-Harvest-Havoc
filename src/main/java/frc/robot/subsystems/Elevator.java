@@ -45,6 +45,7 @@ import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Ports;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 /**
@@ -66,6 +67,7 @@ public class Elevator extends SubsystemBase {
   private static final String kDownKey = "Elevator Manual Down Volts";
   private static final String kHoldKey = "Elevator Hold Volts";
   private static final String kPickupKey = "Elevator Tuning/Pickup (in)";
+  private static final String kDipKey = "Elevator Tuning/Pickup Dip (in)";
   private static final String kOvenKey = "Elevator Tuning/Oven (in)";
   private static final String kL1Key = "Elevator Tuning/L1 (in)";
   private static final String kL2Key = "Elevator Tuning/L2 (in)";
@@ -115,6 +117,7 @@ public class Elevator extends SubsystemBase {
 
   // Last Motion Magic target sent (used by atSetpoint() so autos know when a move has arrived)
   private Distance activeTarget = ElevatorConstants.MIN_HEIGHT;
+  private boolean spearing;
 
   /** Creates a new Elevator. */
   public Elevator() {
@@ -138,6 +141,7 @@ public class Elevator extends SubsystemBase {
     SmartDashboard.putNumber(kDownKey, ElevatorConstants.MANUAL_DOWN.in(Volts));
     SmartDashboard.putNumber(kHoldKey, ElevatorConstants.HOLD.in(Volts));
     SmartDashboard.putNumber(kPickupKey, ElevatorConstants.PICKUP.in(Inches));
+    SmartDashboard.putNumber(kDipKey, ElevatorConstants.PICKUP_DIP.in(Inches));
     SmartDashboard.putNumber(kOvenKey, ElevatorConstants.OVEN.in(Inches));
     SmartDashboard.putNumber(kL1Key, ElevatorConstants.L1.in(Inches));
     SmartDashboard.putNumber(kL2Key, ElevatorConstants.L2.in(Inches));
@@ -447,6 +451,35 @@ public class Elevator extends SubsystemBase {
   /** Moves down to the pickup height (dashboard: Elevator Tuning/Pickup). */
   public Command goToPickup() {
     return goToTunable(kPickupKey, ElevatorConstants.PICKUP).withName("Elevator Pickup");
+  }
+
+  /**
+   * Pickup move that spears the game piece: goes to the pickup height, and once the elevator has
+   * arrived AND pivotReady is true (the pivot is down), dips lower by the Pickup Dip and holds
+   * there. Like every move it never ends on its own: it holds until cancelled (trigger released).
+   * The dip can never go below the live minimum height.
+   */
+  public Command goToPickupSpear(BooleanSupplier pivotReady) {
+    return goToPosition(
+            () -> {
+              if (!spearing && pivotReady.getAsBoolean() && atSetpoint()) {
+                spearing = true;
+              }
+
+              Distance pickup =
+                  clampHeight(Inches.of(dash(kPickupKey, ElevatorConstants.PICKUP.in(Inches))));
+
+              if (!spearing) {
+                return pickup;
+              }
+
+              double dipInches =
+                  Math.max(0, dash(kDipKey, ElevatorConstants.PICKUP_DIP.in(Inches)));
+
+              return clampHeight(pickup.minus(Inches.of(dipInches)));
+            })
+        .beforeStarting(() -> spearing = false)
+        .withName("Elevator Pickup Spear");
   }
 
   /** Moves up to just below the live max. Blocked until the top has been measured. */
