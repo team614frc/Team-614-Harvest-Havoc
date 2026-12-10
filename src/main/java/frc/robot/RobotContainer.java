@@ -68,8 +68,6 @@ public class RobotContainer {
 
     // Default command: drive with the sticks
     drivebase.setDefaultCommand(drivebase.driveFieldOriented(driveAngularVelocity));
-    manipulatorPivot.setDefaultCommand(
-        manipulatorPivot.manualControl(() -> manualEnabled ? -codriverXbox.getLeftY() : 0.0));
 
     // Start = zero gyro
     driverXbox.start().onTrue(Commands.runOnce(drivebase::zeroGyro));
