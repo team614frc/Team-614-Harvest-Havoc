@@ -68,8 +68,6 @@ public class RobotContainer {
 
     // Default command: drive with the sticks
     drivebase.setDefaultCommand(drivebase.driveFieldOriented(driveAngularVelocity));
-    manipulatorPivot.setDefaultCommand(
-        manipulatorPivot.manualControl(() -> manualEnabled ? -codriverXbox.getLeftY() : 0.0));
 
     // Start = zero gyro
     driverXbox.start().onTrue(Commands.runOnce(drivebase::zeroGyro));
@@ -134,28 +132,6 @@ public class RobotContainer {
                     })
                 .ignoringDisable(true));
     SmartDashboard.putBoolean("Manual Enabled", manualEnabled);
-
-    // ================================================================ TEST BINDINGS
-    // Every setpoint on its own button. All are whileTrue: hold = move and hold the target,
-    // release = cancel and the stick takes back over. Uncomment ONE block at a time.
-
-    // ---------------- ELEVATOR ONLY (pivot untouched) ----------------
-    // codriverXbox.a().whileTrue(elevator.goToOven());
-    // codriverXbox.x().whileTrue(elevator.goToL1());
-    // codriverXbox.y().whileTrue(elevator.goToL2());
-    // codriverXbox.b().whileTrue(elevator.goToL3());
-    // codriverXbox.povLeft().whileTrue(elevator.goToFeed());
-    // codriverXbox.povRight().whileTrue(elevator.goToPickup());
-
-    // ---------------- PIVOT ONLY (elevator untouched) ----------------
-    // codriverXbox.a().whileTrue(manipulatorPivot.goToOven());
-    // codriverXbox.b().whileTrue(manipulatorPivot.goToScore());
-    // codriverXbox.x().whileTrue(manipulatorPivot.goToIntake());
-    // codriverXbox.y().whileTrue(manipulatorPivot.goToFeed());
-
-    // ---------------- ROLLERS ONLY ----------------
-    // codriverXbox.leftTrigger().whileTrue(manipulator.intake());
-    // codriverXbox.rightTrigger().whileTrue(manipulator.outtake());
 
     // LB + RB together = toggle setpoints on/off (two buttons so it can't be hit by accident)
     codriverXbox
