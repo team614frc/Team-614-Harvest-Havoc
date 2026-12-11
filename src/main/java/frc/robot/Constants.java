@@ -57,8 +57,8 @@ public final class Constants {
     // (Manipulator/Intake Volts, Manipulator/Outtake Volts), then copied here.
     // Both are positive magnitudes: the subsystem applies the sign (outtake runs negative).
     // (0.6 V is roughly the old 5% duty cycle on a 12 V battery.)
-    public static final Voltage INTAKE_VOLTAGE = Volts.of(0.6);
-    public static final Voltage OUTTAKE_VOLTAGE = Volts.of(0.6);
+    public static final Voltage INTAKE_VOLTAGE = Volts.of(-4);
+    public static final Voltage OUTTAKE_VOLTAGE = Volts.of(2);
     public static final Voltage REST_VOLTAGE = Volts.of(0);
 
     // Caps on the live dashboard values and on the motor's peak voltage, so nothing can ever send
