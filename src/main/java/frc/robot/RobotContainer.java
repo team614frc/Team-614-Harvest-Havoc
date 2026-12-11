@@ -25,21 +25,23 @@ public class RobotContainer {
   private final Swerve drivebase = new Swerve();
   private final SwerveDrive swerveDrive = drivebase.getSwerveDrive();
 
-  FollowPath.Builder pathBuilder =
-      new FollowPath.Builder(
-              drivebase,
-              swerveDrive::getPose,
-              swerveDrive::getRobotVelocity,
-              swerveDrive::drive,
-              new PIDController(2.0, 0.0, 0.0),
-              new PIDController(1.0, 0.0, 0.0),
-              new PIDController(0.2, 0.0, 0.0))
-          .withDefaultShouldFlip()
-          .withTRatioBasedTranslationHandoffs(true);
+FollowPath.Builder pathBuilder = new FollowPath.Builder(
+    drivebase,
+    swerveDrive::getPose,
+    swerveDrive::getRobotVelocity,
+    swerveDrive::drive,
+    new PIDController(2.0, 0.0, 0.0),
+    new PIDController(1.0, 0.0, 0.0),
+    new PIDController(0.2, 0.0, 0.0)
+).withDefaultShouldFlip()
+ .withTRatioBasedTranslationHandoffs(true);
 
-  Path firstStraight = new Path("first-straight");
-  Command firstAuto =
-      pathBuilder.withPoseReset(drivebase.getSwerveDrive()::resetOdometry).build(firstStraight);
+Path firstStraight = new Path("first-straight");
+Command firstAuto = pathBuilder
+    .withPoseReset(drivebase.getSwerveDrive()::resetOdometry)
+    .build(firstStraight);
+    
+
 
   private final Elevator elevator = new Elevator();
   private final ManipulatorPivot manipulatorPivot = new ManipulatorPivot();
@@ -73,8 +75,9 @@ public class RobotContainer {
   public RobotContainer() {
     configureBindings();
 
-    // Builder options persist. Clear this before building any later path command.
-    pathBuilder.withPoseReset(ignored -> {});
+    
+// Builder options persist. Clear this before building any later path command.
+pathBuilder.withPoseReset(ignored -> {});
     configureAutos();
   }
 
