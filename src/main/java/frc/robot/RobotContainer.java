@@ -15,12 +15,11 @@ import frc.robot.subsystems.Elevator;
 import frc.robot.subsystems.Manipulator;
 import frc.robot.subsystems.ManipulatorPivot;
 import frc.robot.subsystems.Swerve;
-import swervelib.SwerveInputStream;
 
 public class RobotContainer {
 
   // When false, every setpoint button is ignored and only the manual (voltage) sticks work.
-  private boolean setpointsEnabled = true;
+  private boolean setpointsEnabled = false;
   private boolean manualEnabled = true;
   private final Trigger setpointsOn = new Trigger(() -> setpointsEnabled);
 
@@ -40,6 +39,7 @@ public class RobotContainer {
   private final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
   /** Field-relative drive, rotation controlled by the right stick. */
+  /*
   private final SwerveInputStream driveAngularVelocity =
       SwerveInputStream.of(
               drivebase.getSwerveDrive(),
@@ -51,11 +51,13 @@ public class RobotContainer {
           .allianceRelativeControl(true);
 
   /** Right stick sets the direction the robot faces instead of the turn rate. */
+  /*
   private final SwerveInputStream driveDirectAngle =
       driveAngularVelocity
           .copy()
           .withControllerHeadingAxis(driverXbox::getRightX, driverXbox::getRightY)
           .headingWhile(true);
+          */
 
   public RobotContainer() {
     configureBindings();
@@ -67,53 +69,55 @@ public class RobotContainer {
     // The driver only drives, picks up, and scores.
 
     // Default command: drive with the sticks
-    drivebase.setDefaultCommand(drivebase.driveFieldOriented(driveAngularVelocity));
+    // drivebase.setDefaultCommand(drivebase.driveFieldOriented(driveAngularVelocity));
 
     // Start = zero gyro
     driverXbox.start().onTrue(Commands.runOnce(drivebase::zeroGyro));
 
     // X held = lock wheels in an X pattern
-    driverXbox.x().whileTrue(drivebase.run(drivebase::lockWheels));
+    // driverXbox.x().whileTrue(drivebase.run(drivebase::lockWheels));
 
     // B held = point-to-direction drive mode (optional, remove if you don't want it)
-    driverXbox.b().whileTrue(drivebase.driveFieldOriented(driveDirectAngle));
+    // driverXbox.b().whileTrue(drivebase.driveFieldOriented(driveDirectAngle));
 
     // Left trigger held = full pickup: elevator to pickup + pivot to intake + rollers intake.
     // Releasing the trigger cancels everything and the codriver sticks take over again.
-    driverXbox.leftTrigger().and(setpointsOn).whileTrue(pickupCommand());
+    // driverXbox.leftTrigger().and(setpointsOn).whileTrue(pickupCommand());
     // Left bumper = elevator to feed AND pivot to feed AND rollers intake
-    driverXbox.leftBumper().and(setpointsOn).whileTrue(feedCommand());
+    // driverXbox.leftBumper().and(setpointsOn).whileTrue(feedCommand());
 
     // Right trigger held = outtake / score. The codriver sets the height and angle (X/Y/B),
     // and the driver just spits the piece out.
-    driverXbox.rightTrigger().whileTrue(manipulator.outtake());
+    // driverXbox.rightTrigger().whileTrue(manipulator.outtake());
 
     // ---------------------------------------------------------------- Codriver
     // Elevator: right stick Y moves it (up = up). It is the default command, so the elevator
     // holds its position whenever the stick is centered.
+    /*
     elevator.setDefaultCommand(
         elevator.manualControl(() -> manualEnabled ? -codriverXbox.getRightY() : 0.0));
+        */
     // Pivot: left stick Y moves it (up = toward higher angles). Default command, so the pivot
     // holds whenever the stick is centered.
     manipulatorPivot.setDefaultCommand(
         manipulatorPivot.manualControl(() -> manualEnabled ? -codriverXbox.getLeftY() : 0.0));
     // Combined moves (HOLD the button; releasing it cancels both and returns to the sticks)
     // A = elevator to oven AND pivot to oven
-    codriverXbox.a().and(setpointsOn).whileTrue(ovenCommand());
+    // codriverXbox.a().and(setpointsOn).whileTrue(ovenCommand());
     // X / Y / B = pivot to score AND elevator to L1 / L2 / L3
-    codriverXbox.x().and(setpointsOn).whileTrue(scoreCommand(elevator.goToL1()));
-    codriverXbox.y().and(setpointsOn).whileTrue(scoreCommand(elevator.goToL2()));
-    codriverXbox.b().and(setpointsOn).whileTrue(scoreCommand(elevator.goToL3()));
+    // codriverXbox.x().and(setpointsOn).whileTrue(scoreCommand(elevator.goToL1()));
+    // codriverXbox.y().and(setpointsOn).whileTrue(scoreCommand(elevator.goToL2()));
+    // codriverXbox.b().and(setpointsOn).whileTrue(scoreCommand(elevator.goToL3()));
     // D-pad down = home the elevator (lowers until it stalls on the bottom stop, then zeroes)
-    codriverXbox.povDown().whileTrue(elevator.homeElevator());
+    // codriverXbox.povDown().whileTrue(elevator.homeElevator());
 
     // D-pad up = home the manipulator pivot (drives toward the reference stop until it stalls,
     // then zeroes). Locks out the pivot stick while it runs.
-    codriverXbox.povUp().whileTrue(manipulatorPivot.homeManipulator());
+    // codriverXbox.povUp().whileTrue(manipulatorPivot.homeManipulator());
 
     // Back = declare the current ELEVATOR position as the bottom. Only press this with the
     // carriage resting on the bottom stop (works while disabled too).
-    codriverXbox.back().onTrue(elevator.zeroHere());
+    // codriverXbox.back().onTrue(elevator.zeroHere());
 
     // Start = declare the current PIVOT position as the reference stop (MIN_ANGLE) and turn on its
     // stop-side soft limit. Only press this with the pivot resting on its stop (works while

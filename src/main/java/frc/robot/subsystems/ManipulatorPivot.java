@@ -66,6 +66,8 @@ import java.util.function.Supplier;
  */
 public class ManipulatorPivot extends SubsystemBase {
 
+  double voltage = 0.0;
+
   // Dashboard names for the live-adjustable values
   private static final String kRaiseKey = "Pivot Manual Raise Volts";
   private static final String kLowerKey = "Pivot Manual Lower Volts";
@@ -110,7 +112,7 @@ public class ManipulatorPivot extends SubsystemBase {
       new SlewRateLimiter(PivotConstants.MANUAL_RAMP_VOLTS_PER_SEC);
 
   // Last Motion Magic target sent (used by atSetpoint() so autos know when a move has arrived)
-  private Angle activeTarget = PivotConstants.MAX_ANGLE;
+  private Angle activeTarget = PivotConstants.MIN_ANGLE;
 
   /** Creates a new ManipulatorPivot. */
   public ManipulatorPivot() {
@@ -310,7 +312,8 @@ public class ManipulatorPivot extends SubsystemBase {
               double volts =
                   holdVolts() + (stick > 0 ? stick * raise.in(Volts) : stick * lower.in(Volts));
 
-              pivotMotor.setControl(voltageOut.withOutput(Volts.of(limiter.calculate(volts))));
+              voltage = volts;
+              pivotMotor.setControl(voltageOut.withOutput(Volts.of(volts)));
             },
             () -> pivotMotor.stopMotor())
         .beforeStarting(() -> limiter.reset(holdVolts()))
@@ -468,6 +471,8 @@ public class ManipulatorPivot extends SubsystemBase {
   public void periodic() {
     applyLiveLimits();
     SmartDashboard.putNumber("Pivot Angle (deg)", position.refresh().getValue().in(Degrees));
+    // SmartDashboard.putNumber("Voltage Output", volts);
+    System.out.println("voltage output: " + voltage);
     SmartDashboard.putNumber(
         "Pivot Velocity (deg/s)", velocity.refresh().getValue().in(DegreesPerSecond));
     SmartDashboard.putNumber(
