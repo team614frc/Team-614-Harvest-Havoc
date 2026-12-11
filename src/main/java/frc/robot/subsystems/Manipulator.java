@@ -92,11 +92,8 @@ public class Manipulator extends SubsystemBase {
    * power.
    */
   private static Voltage tunable(String key, Voltage fallback) {
-    return Volts.of(
-        MathUtil.clamp(
-            SmartDashboard.getNumber(key, fallback.in(Volts)),
-            0,
-            ManipulatorConstants.MAX_VOLTAGE.in(Volts)));
+    double max = ManipulatorConstants.MAX_VOLTAGE.in(Volts);
+    return Volts.of(MathUtil.clamp(SmartDashboard.getNumber(key, fallback.in(Volts)), -max, max));
   }
 
   // Set the voltage (positive = intake direction, negative = outtake) for the manipulator motor
@@ -119,7 +116,7 @@ public class Manipulator extends SubsystemBase {
   /** Runs the rollers outward while scheduled, then returns to rest. */
   public Command outtake() {
     return this.runEnd(
-            () -> set(tunable(kOuttakeKey, ManipulatorConstants.OUTTAKE_VOLTAGE).unaryMinus()),
+            () -> set(tunable(kOuttakeKey, ManipulatorConstants.OUTTAKE_VOLTAGE)),
             () -> set(ManipulatorConstants.REST_VOLTAGE))
         .withName("Manipulator Outtake");
   }
@@ -142,7 +139,10 @@ public class Manipulator extends SubsystemBase {
     double thresholdAmps =
         SmartDashboard.getNumber(kGamePieceAmpsKey, ManipulatorConstants.MIN_CURRENT.in(Amps));
 
-    return output.gt(ManipulatorConstants.MIN_OUTPUT) && current.in(Amps) > thresholdAmps;
+    double intakeDir = Math.signum(ManipulatorConstants.INTAKE_VOLTAGE.in(Volts));
+    double outputInIntakeDir = output.in(Volts) * intakeDir;
+    return outputInIntakeDir > ManipulatorConstants.MIN_OUTPUT.in(Volts)
+        && Math.abs(current.in(Amps)) > thresholdAmps;
   }
 
   // Stator (motor) current

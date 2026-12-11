@@ -99,8 +99,10 @@ public class RobotContainer {
         */
     // Pivot: left stick Y moves it (up = toward higher angles). Default command, so the pivot
     // holds whenever the stick is centered.
+    /*
     manipulatorPivot.setDefaultCommand(
         manipulatorPivot.manualControl(() -> manualEnabled ? -codriverXbox.getLeftY() : 0.0));
+        */
     // Combined moves (HOLD the button; releasing it cancels both and returns to the sticks)
     // A = elevator to oven AND pivot to oven
     // codriverXbox.a().and(setpointsOn).whileTrue(ovenCommand());
@@ -156,8 +158,8 @@ public class RobotContainer {
     // codriverXbox.y().whileTrue(manipulatorPivot.goToFeed());
 
     // ---------------- ROLLERS ONLY ----------------
-    // codriverXbox.leftTrigger().whileTrue(manipulator.intake());
-    // codriverXbox.rightTrigger().whileTrue(manipulator.outtake());
+    codriverXbox.leftTrigger().whileTrue(manipulator.intake());
+    codriverXbox.rightTrigger().whileTrue(manipulator.outtake());
 
     // LB + RB together = toggle setpoints on/off (two buttons so it can't be hit by accident)
     codriverXbox
