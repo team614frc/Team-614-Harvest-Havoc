@@ -13,7 +13,6 @@ import frc.robot.Constants.PivotConstants;
 import frc.robot.subsystems.Elevator;
 import frc.robot.subsystems.ManipulatorPivot;
 import frc.robot.subsystems.Swerve;
-import swervelib.SwerveInputStream;
 
 public class RobotContainer {
 
@@ -31,22 +30,25 @@ public class RobotContainer {
   private final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
   /** Field-relative drive, rotation controlled by the right stick. */
-  private final SwerveInputStream driveAngularVelocity =
-      SwerveInputStream.of(
-              drivebase.getSwerveDrive(),
-              () -> -driverXbox.getLeftY(),
-              () -> -driverXbox.getLeftX())
-          .withControllerRotationAxis(() -> -driverXbox.getRightX())
-          .deadband(OperatorConstants.DEADBAND)
-          .scaleTranslation(0.8)
-          .allianceRelativeControl(true);
-
+  /*
+    private final SwerveInputStream driveAngularVelocity =
+        SwerveInputStream.of(
+                drivebase.getSwerveDrive(),
+                () -> -driverXbox.getLeftY(),
+                () -> -driverXbox.getLeftX())
+            .withControllerRotationAxis(() -> -driverXbox.getRightX())
+            .deadband(OperatorConstants.DEADBAND)
+            .scaleTranslation(0.8)
+            .allianceRelativeControl(true);
+  */
   /** Right stick sets the direction the robot faces instead of the turn rate. */
+  /*
   private final SwerveInputStream driveDirectAngle =
       driveAngularVelocity
           .copy()
           .withControllerHeadingAxis(driverXbox::getRightX, driverXbox::getRightY)
           .headingWhile(true);
+          */
 
   public RobotContainer() {
     configureBindings();
@@ -58,16 +60,16 @@ public class RobotContainer {
     // The driver only drives, picks up, and scores.
 
     // Default command: drive with the sticks
-    drivebase.setDefaultCommand(drivebase.driveFieldOriented(driveAngularVelocity));
+    // drivebase.setDefaultCommand(drivebase.driveFieldOriented(driveAngularVelocity));
 
     // Start = zero gyro
-    driverXbox.start().onTrue(Commands.runOnce(drivebase::zeroGyro));
+    // driverXbox.start().onTrue(Commands.runOnce(drivebase::zeroGyro));
 
     // X held = lock wheels in an X pattern
-    driverXbox.x().whileTrue(drivebase.run(drivebase::lockWheels));
+    // driverXbox.x().whileTrue(drivebase.run(drivebase::lockWheels));
 
     // B held = point-to-direction drive mode (optional, remove if you don't want it)
-    driverXbox.b().whileTrue(drivebase.driveFieldOriented(driveDirectAngle));
+    // driverXbox.b().whileTrue(drivebase.driveFieldOriented(driveDirectAngle));
 
     // LEFT TRIGGER held = pickup: elevator to pickup AND pivot to intake, at the same time
     driverXbox.leftTrigger().whileTrue(pickupCommand());
@@ -82,16 +84,18 @@ public class RobotContainer {
 
     // Pivot: left stick Y moves it (up = toward higher angles). Default command, so the pivot
     // holds whenever the stick is centered.
+    /*
     manipulatorPivot.setDefaultCommand(
         manipulatorPivot.manualControl(() -> -codriverXbox.getLeftY()));
+        */
 
     // Combined moves (HOLD the button; releasing it cancels both and returns to the sticks)
     // A = elevator to oven AND pivot to oven
-    codriverXbox.a().whileTrue(ovenCommand());
+    // codriverXbox.a().whileTrue(ovenCommand());
     // X / Y / B = pivot to score AND elevator to L1 / L2 / L3
-    codriverXbox.x().whileTrue(scoreCommand(elevator.goToL1()));
-    codriverXbox.y().whileTrue(scoreCommand(elevator.goToL2()));
-    codriverXbox.b().whileTrue(scoreCommand(elevator.goToL3()));
+    // codriverXbox.x().whileTrue(scoreCommand(elevator.goToL1()));
+    // codriverXbox.y().whileTrue(scoreCommand(elevator.goToL2()));
+    // codriverXbox.b().whileTrue(scoreCommand(elevator.goToL3()));
 
     // D-pad down = home the elevator (lowers until it stalls on the bottom stop, then zeroes)
     codriverXbox.povDown().whileTrue(elevator.homeElevator());

@@ -56,7 +56,7 @@ public final class Constants {
 
     // ---- Mechanism
     // Motor turns per turn of the output shaft (20:1 gearbox). Dimensionless.
-    public static final double GEAR_RATIO = 20.0;
+    public static final double GEAR_RATIO = 5;
     // Radius of the drum the cable/chain wraps on. Height <-> rotations conversion uses this.
     // If the elevator is cascade/continuous rigged, use the EFFECTIVE radius (carriage travel
     // per spool turn / 2*pi).
@@ -81,14 +81,14 @@ public final class Constants {
     public static final Voltage MAX_HOLD = Volts.of(2.0);
 
     // ---- Travel limits (height above the bottom stop)
-    public static final Distance MIN_HEIGHT = Inches.of(0);
+    public static final Distance MIN_HEIGHT = Inches.of(1);
 
     /**
      * Highest SAFE height, a bit below the real top hard stop. The top soft limit uses this.
      * PLACEHOLDER: keep small until measured. Find the real value by driving up slowly and reading
      * "Elevator Height (in)" on the dashboard, then check it with a tape measure.
      */
-    public static final Distance MAX_HEIGHT = Inches.of(2); // TODO measure
+    public static final Distance MAX_HEIGHT = Inches.of(20); // TODO measure
 
     // ---- Hard caps for the live dashboard values (Elastic can never go past these)
     public static final Distance ABSOLUTE_MAX_HEIGHT = MAX_HEIGHT; // TODO real hard-stop limit
