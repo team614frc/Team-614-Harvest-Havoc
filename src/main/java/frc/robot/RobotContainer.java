@@ -2,6 +2,7 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.Seconds;
 
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -10,16 +11,37 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.Constants.PivotConstants;
+import frc.robot.lib.BLine.FollowPath;
+import frc.robot.lib.BLine.Path;
 import frc.robot.subsystems.Elevator;
 import frc.robot.subsystems.Manipulator;
 import frc.robot.subsystems.ManipulatorPivot;
 import frc.robot.subsystems.Swerve;
+import swervelib.SwerveDrive;
 import swervelib.SwerveInputStream;
 
 public class RobotContainer {
 
   // Subsystems
   private final Swerve drivebase = new Swerve();
+  private final SwerveDrive swerveDrive = drivebase.getSwerveDrive();
+
+  FollowPath.Builder pathBuilder =
+      new FollowPath.Builder(
+              drivebase,
+              swerveDrive::getPose,
+              swerveDrive::getRobotVelocity,
+              swerveDrive::drive,
+              new PIDController(2.0, 0.0, 0.0),
+              new PIDController(1.0, 0.0, 0.0),
+              new PIDController(0.2, 0.0, 0.0))
+          .withDefaultShouldFlip()
+          .withTRatioBasedTranslationHandoffs(true);
+
+  Path firstStraight = new Path("first-straight");
+  Command firstAuto =
+      pathBuilder.withPoseReset(drivebase.getSwerveDrive()::resetOdometry).build(firstStraight);
+
   private final Elevator elevator = new Elevator();
   private final ManipulatorPivot manipulatorPivot = new ManipulatorPivot();
   private final Manipulator manipulator = new Manipulator();
@@ -53,6 +75,9 @@ public class RobotContainer {
 
   public RobotContainer() {
     configureBindings();
+
+    // Builder options persist. Clear this before building any later path command.
+    pathBuilder.withPoseReset(ignored -> {});
     configureAutos();
   }
 

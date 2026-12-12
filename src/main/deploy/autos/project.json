@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "project_id": "workspace-836b4af3-5831-4482-b2b8-8cc4170b8664",
+  "display_name": "autos",
+  "editor_config": {
+    "gui": {
+      "robot": {
+        "length_meters": 0.8,
+        "width_meters": 0.8
+      },
+      "protrusions": {
+        "enabled": false,
+        "distance_meters": 0,
+        "side": "none",
+        "default_state": "",
+        "show_on_event_keys": [],
+        "hide_on_event_keys": []
+      }
+    },
+    "kinematic_constraints": {
+      "default_auto_velocity_velocity_safety_factor": 1,
+      "default_auto_velocity_acceleration_safety_factor": 1,
+      "default_auto_velocity_merge_tolerance_meters_per_sec": 0.3
+    }
+  },
+  "paths": [
+    {
+      "path_id": "path-d09aa426-6ef9-4a75-bf3d-be959ee38505",
+      "display_name": "1st Half",
+      "file_name": "1st Half.json",
+      "editor_metadata": {
+        "ranged_constraints": [
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 2.25,
+            "start_ordinal": 1,
+            "end_ordinal": 1,
+            "source": "auto_velocity"
+          },
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 4.5,
+            "start_ordinal": 2,
+            "end_ordinal": 2,
+            "source": "auto_velocity"
+          }
+        ]
+      }
+    },
+    {
+      "path_id": "path-db1fca1a-ca64-4155-ba69-433048fb3bbb",
+      "display_name": "2nd Half",
+      "file_name": "2nd Half.json",
+      "editor_metadata": {
+        "ranged_constraints": [
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 2.25,
+            "start_ordinal": 1,
+            "end_ordinal": 1,
+            "source": "auto_velocity"
+          },
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 4.5,
+            "start_ordinal": 2,
+            "end_ordinal": 2,
+            "source": "auto_velocity"
+          },
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 3.6,
+            "start_ordinal": 3,
+            "end_ordinal": 3,
+            "source": "auto_velocity"
+          },
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 4.19,
+            "start_ordinal": 4,
+            "end_ordinal": 4,
+            "source": "auto_velocity"
+          },
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 4.5,
+            "start_ordinal": 5,
+            "end_ordinal": 5,
+            "source": "auto_velocity"
+          }
+        ]
+      }
+    },
+    {
+      "path_id": "path-a6b91947-6c3f-447b-94d5-28f2fc3c0254",
+      "display_name": "New Path 2",
+      "file_name": "New Path 2.json"
+    },
+    {
+      "path_id": "path-7b5d1718-97ae-4bc3-b71f-b998016cc977",
+      "display_name": "New Path",
+      "file_name": "New Path.json",
+      "editor_metadata": {
+        "ranged_constraints": [
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 4.5,
+            "start_ordinal": 1,
+            "end_ordinal": 1,
+            "source": "auto_velocity"
+          }
+        ]
+      }
+    },
+    {
+      "path_id": "path-cb8e1763-dbfa-4bab-8d24-e56e2f6c633c",
+      "display_name": "Path 1",
+      "file_name": "Path 1.json",
+      "editor_metadata": {
+        "ranged_constraints": [
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 2.25,
+            "start_ordinal": 1,
+            "end_ordinal": 1,
+            "source": "auto_velocity"
+          },
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 4.5,
+            "start_ordinal": 2,
+            "end_ordinal": 3,
+            "source": "auto_velocity"
+          }
+        ]
+      }
+    },
+    {
+      "path_id": "path-4e1ded1c-01a4-4134-8911-24b408dac18b",
+      "display_name": "first-straight",
+      "file_name": "first-straight.json",
+      "editor_metadata": {
+        "ranged_constraints": [
+          {
+            "key": "max_velocity_meters_per_sec",
+            "value": 0.25,
+            "start_ordinal": 1,
+            "end_ordinal": 2,
+            "source": "auto_velocity"
+          }
+        ]
+      }
+    }
+  ],
+  "path_groups": [],
+  "linked_targets": []
+}
