@@ -102,6 +102,9 @@ public class RobotContainer {
     manipulatorPivot.setDefaultCommand(
         manipulatorPivot.manualControl(() -> manualEnabled ? -codriverXbox.getLeftY() : 0.0));
 
+    // Right trigger held = limit how high the elevator can go. Release = normal max height.
+    codriverXbox.rightTrigger().whileTrue(elevator.capHeightWhileHeld());
+
     // Combined moves (HOLD the button; releasing it cancels both and returns to the sticks)
     // A = elevator to oven AND pivot to oven
     // codriverXbox.a().and(setpointsOn).whileTrue(ovenCommand());

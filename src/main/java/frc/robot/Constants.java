@@ -115,7 +115,10 @@ public final class Constants {
      * PLACEHOLDER: keep small until measured. Find the real value by driving up slowly and reading
      * "Elevator Height (in)" on the dashboard, then check it with a tape measure.
      */
-    public static final Distance MAX_HEIGHT = Inches.of(20); // TODO measure
+    public static final Distance MAX_HEIGHT = Inches.of(20);
+
+    // Max height while the co-driver holds the right trigger. Must be <= MAX_HEIGHT.
+    public static final Distance TRIGGER_MAX_HEIGHT = Inches.of(14);
 
     // ---- Hard caps for the live dashboard values (Elastic can never go past these)
     public static final Distance ABSOLUTE_MAX_HEIGHT = MAX_HEIGHT; // TODO real hard-stop limit

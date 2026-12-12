@@ -73,6 +73,7 @@ public class Elevator extends SubsystemBase {
   private static final String kL3Key = "Elevator Tuning/L3 (in)";
   private static final String kMinKey = "Elevator Tuning/Min Height (in)";
   private static final String kMaxKey = "Elevator Tuning/Max Height (in)";
+  private static final String kTriggerMaxKey = "Elevator Tuning/Trigger Max Height (in)";
   private static final String kVelKey = "Elevator Tuning/Max Speed (in per s)";
   private static final String kAccelKey = "Elevator Tuning/Max Accel (in per s2)";
   private static final String kHomeVoltsKey = "Elevator Tuning/Homing Volts";
@@ -87,6 +88,9 @@ public class Elevator extends SubsystemBase {
   private boolean homingMoved;
   private boolean homingStalled;
   private double homingStallSince = Double.NaN;
+
+  // True while the co-driver holds the right trigger: lowers the max height
+  private boolean heightCapped = false;
 
   // Carriage travel per output-shaft rotation (the spool circumference)
   private static final double kMetersPerRotation =
@@ -146,6 +150,7 @@ public class Elevator extends SubsystemBase {
     SmartDashboard.putNumber(kL3Key, ElevatorConstants.L3.in(Inches));
     SmartDashboard.putNumber(kMinKey, ElevatorConstants.MIN_HEIGHT.in(Inches));
     SmartDashboard.putNumber(kMaxKey, ElevatorConstants.MAX_HEIGHT.in(Inches));
+    SmartDashboard.putNumber(kTriggerMaxKey, ElevatorConstants.TRIGGER_MAX_HEIGHT.in(Inches));
     SmartDashboard.putNumber(kVelKey, ElevatorConstants.MAX_VELOCITY.in(InchesPerSecond));
     SmartDashboard.putNumber(
         kAccelKey, ElevatorConstants.MAX_ACCEL.in(InchesPerSecond.per(Second)));
@@ -181,12 +186,17 @@ public class Elevator extends SubsystemBase {
   }
 
   /** Live max height, capped by ABSOLUTE_MAX_HEIGHT. */
+  /** Live max height, capped by ABSOLUTE_MAX_HEIGHT (and by the trigger cap while it is held). */
   private Distance maxHeight() {
-    return Inches.of(
+    double max =
         MathUtil.clamp(
             dash(kMaxKey, ElevatorConstants.MAX_HEIGHT.in(Inches)),
             0,
-            ElevatorConstants.ABSOLUTE_MAX_HEIGHT.in(Inches)));
+            ElevatorConstants.ABSOLUTE_MAX_HEIGHT.in(Inches));
+    if (heightCapped) {
+      max = Math.min(max, dash(kTriggerMaxKey, ElevatorConstants.TRIGGER_MAX_HEIGHT.in(Inches)));
+    }
+    return Inches.of(max);
   }
 
   /** Live min height, between 0 and the live max. */
@@ -364,6 +374,12 @@ public class Elevator extends SubsystemBase {
             })
         .ignoringDisable(true)
         .withName("Elevator Zero Here");
+  }
+
+  public Command capHeightWhileHeld() {
+    return Commands.startEnd(() -> heightCapped = true, () -> heightCapped = false)
+        .ignoringDisable(true)
+        .withName("Elevator Height Cap");
   }
 
   private void setReverseLimitEnabled(boolean enabled) {
