@@ -87,7 +87,7 @@ public final class Constants {
     // Radius of the drum the cable/chain wraps on. Height <-> rotations conversion uses this.
     // If the elevator is cascade/continuous rigged, use the EFFECTIVE radius (carriage travel
     // per spool turn / 2*pi).
-    public static final Distance SPOOL_RADIUS = Inches.of(1); // TODO measure
+    public static final Distance SPOOL_RADIUS = Inches.of(1);
 
     // ---- Current limits
     public static final Current STATOR_CURRENT_LIMIT = Amps.of(60);
@@ -121,18 +121,18 @@ public final class Constants {
     public static final Distance TRIGGER_MAX_HEIGHT = Inches.of(14);
 
     // ---- Hard caps for the live dashboard values (Elastic can never go past these)
-    public static final Distance ABSOLUTE_MAX_HEIGHT = MAX_HEIGHT; // TODO real hard-stop limit
+    public static final Distance ABSOLUTE_MAX_HEIGHT = MAX_HEIGHT;
     public static final LinearVelocity ABSOLUTE_MAX_VELOCITY = InchesPerSecond.of(30);
     public static final LinearAcceleration ABSOLUTE_MAX_ACCEL = InchesPerSecond.per(Second).of(60);
 
     // ---- Setpoints (keep them below MAX_HEIGHT, they are clamped to it)
 
     public static final Distance PICKUP = Inches.of(0.0);
-    public static final Distance FEED = Inches.of(0); // TODO measure
-    public static final Distance OVEN = Inches.of(0); // TODO measure
-    public static final Distance L1 = Inches.of(0); // TODO measure
-    public static final Distance L2 = Inches.of(0); // TODO measure
-    public static final Distance L3 = Inches.of(0); // TODO measure
+    public static final Distance FEED = Inches.of(0);
+    public static final Distance OVEN = Inches.of(0);
+    public static final Distance L1 = Inches.of(0);
+    public static final Distance L2 = Inches.of(0);
+    public static final Distance L3 = Inches.of(0);
     // Top sits a little below the top soft limit, so it never pushes into the limit.
     public static final Distance TOP_MARGIN = Inches.of(0);
     public static final Distance TOP = MAX_HEIGHT.minus(TOP_MARGIN);
@@ -197,7 +197,7 @@ public final class Constants {
   public static class PivotConstants {
     // ---- Wiring / direction
     // Flip if the pivot moves toward LOWER angles when the stick is pushed positive
-    public static final boolean INVERTED = false; // TODO verify on blocks
+    public static final boolean INVERTED = false;
 
     // ---- Mechanism
     // Motor turns per turn of the pivot. Dimensionless.
@@ -227,22 +227,22 @@ public final class Constants {
     // The pivot must START each power-up resting on its reference stop, which is the LOWEST angle
     // (MIN_ANGLE). Angles increase away from that stop. After every power cycle, press the zero
     // button with the pivot on the stop (the code never resets the position by itself).
-    public static final Angle MIN_ANGLE = Degrees.of(-84); // TODO angle at the reference stop
+    public static final Angle MIN_ANGLE = Degrees.of(-84);
 
     /**
      * Highest SAFE angle, a bit before the far hard stop. PLACEHOLDER: keep small until measured.
      */
-    public static final Angle STARTING_ANGLE = Degrees.of(79); // TODO measure
+    public static final Angle STARTING_ANGLE = Degrees.of(79);
 
-    public static final Angle MAX_ANGLE = Degrees.of(65); // TODO measure
+    public static final Angle MAX_ANGLE = Degrees.of(65);
 
     // ---- Hard caps for the live dashboard values (Elastic can never go past these)
     // Tied to the travel limits above until the real hard-stop angles are measured. Do not widen
     // these (or set them to something like 0 / 360) without measuring: a typo on the dashboard
     // could then move the soft limit past the hard stop. If MIN_ANGLE is set below horizontal,
     // this floor follows it automatically.
-    public static final Angle ABSOLUTE_MIN_ANGLE = MIN_ANGLE; // TODO real hard-stop limit
-    public static final Angle ABSOLUTE_MAX_ANGLE = MAX_ANGLE; // TODO real hard-stop limit
+    public static final Angle ABSOLUTE_MIN_ANGLE = MIN_ANGLE;
+    public static final Angle ABSOLUTE_MAX_ANGLE = MAX_ANGLE;
     public static final AngularVelocity ABSOLUTE_MAX_VELOCITY = DegreesPerSecond.of(1);
     public static final AngularAcceleration ABSOLUTE_MAX_ACCEL = DegreesPerSecondPerSecond.of(1);
 
