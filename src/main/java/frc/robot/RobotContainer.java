@@ -11,6 +11,7 @@ import frc.robot.Constants.ElevatorConstants;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.Constants.PivotConstants;
 import frc.robot.subsystems.Elevator;
+import frc.robot.subsystems.Manipulator;
 import frc.robot.subsystems.ManipulatorPivot;
 import frc.robot.subsystems.Swerve;
 import swervelib.SwerveInputStream;
@@ -21,6 +22,8 @@ public class RobotContainer {
   private final Swerve drivebase = new Swerve();
   private final Elevator elevator = new Elevator();
   private final ManipulatorPivot manipulatorPivot = new ManipulatorPivot();
+  private final Manipulator manipulator = new Manipulator();
+
   // Controllers
   private final CommandXboxController driverXbox =
       new CommandXboxController(OperatorConstants.DRIVER_CONTROLLER_PORT);
@@ -36,7 +39,7 @@ public class RobotContainer {
               drivebase.getSwerveDrive(),
               () -> -driverXbox.getLeftY(),
               () -> -driverXbox.getLeftX())
-          .withControllerRotationAxis(() -> -driverXbox.getRightX())
+          .withControllerRotationAxis(() -> driverXbox.getRightX())
           .deadband(OperatorConstants.DEADBAND)
           .scaleTranslation(0.8)
           .allianceRelativeControl(true);
@@ -55,8 +58,6 @@ public class RobotContainer {
 
   private void configureBindings() {
     // ---------------------------------------------------------------- Driver
-    // The driver only drives, picks up, and scores.
-
     // Default command: drive with the sticks
     drivebase.setDefaultCommand(drivebase.driveFieldOriented(driveAngularVelocity));
 
@@ -66,47 +67,31 @@ public class RobotContainer {
     // X held = lock wheels in an X pattern
     driverXbox.x().whileTrue(drivebase.run(drivebase::lockWheels));
 
-    // B held = point-to-direction drive mode (optional, remove if you don't want it)
+    // B held = point-to-direction drive mode
     driverXbox.b().whileTrue(drivebase.driveFieldOriented(driveDirectAngle));
 
-    // LEFT TRIGGER held = pickup: elevator to pickup AND pivot to intake, at the same time
-    driverXbox.leftTrigger().whileTrue(pickupCommand());
-
-    // TODO: scoring (roller outtake) goes on the driver's right trigger once the roller is added
-    // driverXbox.rightTrigger().whileTrue(manipulator.outtake());
+    // Right trigger held = outtake, left trigger held = intake
+    driverXbox.rightTrigger().whileTrue(manipulator.outtake());
+    driverXbox.leftTrigger().whileTrue(manipulator.intake());
 
     // ---------------------------------------------------------------- Codriver
-    // Elevator: right stick Y moves it (up = up). It is the default command, so the elevator
-    // holds its position whenever the stick is centered.
+    // Elevator: right stick Y (up = up). Default command, so it holds when the stick is centered.
     elevator.setDefaultCommand(elevator.manualControl(() -> -codriverXbox.getRightY()));
 
-    // Pivot: left stick Y moves it (up = toward higher angles). Default command, so the pivot
-    // holds whenever the stick is centered.
+    // Pivot: left stick Y (up = toward higher angles). Default command, so it holds when centered.
     manipulatorPivot.setDefaultCommand(
         manipulatorPivot.manualControl(() -> -codriverXbox.getLeftY()));
 
-    // Combined moves (HOLD the button; releasing it cancels both and returns to the sticks)
-    // A = elevator to oven AND pivot to oven
-    codriverXbox.a().whileTrue(ovenCommand());
-    // X / Y / B = pivot to score AND elevator to L1 / L2 / L3
-    codriverXbox.x().whileTrue(scoreCommand(elevator.goToL1()));
-    codriverXbox.y().whileTrue(scoreCommand(elevator.goToL2()));
-    codriverXbox.b().whileTrue(scoreCommand(elevator.goToL3()));
-
-    // D-pad down = home the elevator (lowers until it stalls on the bottom stop, then zeroes)
-    codriverXbox.povDown().whileTrue(elevator.homeElevator());
-
-    // D-pad up = home the manipulator pivot (drives toward the reference stop until it stalls,
-    // then zeroes). Locks out the pivot stick while it runs.
-    codriverXbox.povUp().whileTrue(manipulatorPivot.homeManipulator());
+    // Right trigger held = limit how high the elevator can go. Release = normal max height.
+    codriverXbox.rightTrigger().whileTrue(elevator.capHeightWhileHeld());
 
     // Back = declare the current ELEVATOR position as the bottom. Only press this with the
     // carriage resting on the bottom stop (works while disabled too).
     codriverXbox.back().onTrue(elevator.zeroHere());
 
-    // Start = declare the current PIVOT position as the reference stop (MIN_ANGLE) and turn on its
-    // stop-side soft limit. Only press this with the pivot resting on its stop (works while
-    // disabled too). Do this after every power cycle.
+    // Start = declare the current PIVOT position as the reference stop (MIN_ANGLE). Only press
+    // this with the pivot resting on its stop (works while disabled too). Do this after every
+    // power cycle.
     codriverXbox.start().onTrue(manipulatorPivot.zeroHere());
   }
 
@@ -114,15 +99,33 @@ public class RobotContainer {
   // Each one runs the elevator move and the pivot move AT THE SAME TIME. Neither move ends on its
   // own: both keep holding their targets (Motion Magic) until the button is released.
 
-  /** Elevator down to pickup and pivot down to the intake angle. */
+  /**
+   * Elevator down to pickup, pivot down to the intake angle, and rollers intake until a piece is
+   * held. The elevator and pivot keep holding the pickup pose until the trigger is released.
+   */
   private Command pickupCommand() {
-    return Commands.parallel(elevator.goToPickup(), manipulatorPivot.goToIntake())
+    return Commands.parallel(
+            elevator.goToPickup(),
+            manipulatorPivot.goToIntake(),
+            manipulator.intake().until(manipulator::hasGamePiece))
         .withName("Pickup");
   }
 
   /** Elevator up to the oven height and pivot to the oven angle. */
   private Command ovenCommand() {
     return Commands.parallel(elevator.goToOven(), manipulatorPivot.goToOven()).withName("Oven");
+  }
+
+  /**
+   * Elevator to the feed height, pivot to the feed angle, and rollers intake until a piece is held.
+   * The elevator and pivot keep holding the feed pose until the button is released.
+   */
+  private Command feedCommand() {
+    return Commands.parallel(
+            elevator.goToFeed(),
+            manipulatorPivot.goToFeed(),
+            manipulator.intake().until(manipulator::hasGamePiece))
+        .withName("Feed");
   }
 
   /** Pivot to the score angle and the elevator to the given level. */

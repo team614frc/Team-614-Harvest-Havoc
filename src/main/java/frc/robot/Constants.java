@@ -16,6 +16,7 @@ import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
+import com.ctre.phoenix6.signals.InvertedValue;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
@@ -46,6 +47,32 @@ public final class Constants {
     public static final double MAX_SPEED = Units.feetToMeters(17.5); // 17.5 ft/s
   }
 
+  public static class ManipulatorConstants {
+    public static final InvertedValue MOTOR_INVERTED = InvertedValue.CounterClockwise_Positive;
+
+    public static final Current STATOR_CURRENT_LIMIT = Amps.of(40);
+    public static final Current SUPPLY_CURRENT_LIMIT = Amps.of(40);
+
+    // Roller voltages. These are the starting values; both can be changed live on the dashboard
+    // (Manipulator/Intake Volts, Manipulator/Outtake Volts), then copied here.
+    // Both are positive magnitudes: the subsystem applies the sign (outtake runs negative).
+    // (0.6 V is roughly the old 5% duty cycle on a 12 V battery.)
+    public static final Voltage INTAKE_VOLTAGE = Volts.of(-4);
+    public static final Voltage OUTTAKE_VOLTAGE = Volts.of(2);
+    public static final Voltage REST_VOLTAGE = Volts.of(0);
+
+    // Caps on the live dashboard values and on the motor's peak voltage, so nothing can ever send
+    // full power
+    public static final Voltage MAX_VOLTAGE = Volts.of(6.0);
+
+    // Game piece detection: the motor must be driven at least this hard in the intake direction...
+    // (keep this BELOW INTAKE_VOLTAGE or detection can never trigger)
+    public static final Voltage MIN_OUTPUT = Volts.of(0.3);
+    // ...while drawing at least this much stator current.
+    public static final Current MIN_CURRENT = Amps.of(20);
+    public static final Time GAME_PIECE_DEBOUNCE = Seconds.of(0.1);
+  }
+
   public static class ElevatorConstants {
     // ---- Wiring / direction
     public static final boolean HAS_FOLLOWER = true; // false only for one-motor bench tests
@@ -55,12 +82,12 @@ public final class Constants {
     public static final boolean INVERTED = false; // verify on blocks
 
     // ---- Mechanism
-    // Motor turns per turn of the output shaft (20:1 gearbox). Dimensionless.
-    public static final double GEAR_RATIO = 20.0;
+    // Motor turns per turn of the output shaft (5:1 gearbox). Dimensionless.
+    public static final double GEAR_RATIO = 5.0;
     // Radius of the drum the cable/chain wraps on. Height <-> rotations conversion uses this.
     // If the elevator is cascade/continuous rigged, use the EFFECTIVE radius (carriage travel
     // per spool turn / 2*pi).
-    public static final Distance SPOOL_RADIUS = Inches.of(1); // TODO measure
+    public static final Distance SPOOL_RADIUS = Inches.of(1);
 
     // ---- Current limits
     public static final Current STATOR_CURRENT_LIMIT = Amps.of(60);
@@ -68,8 +95,8 @@ public final class Constants {
 
     // ---- Manual control (co-driver stick)
     // They can also be changed live on the dashboard (in volts), then copied here.
-    public static final Voltage MANUAL_UP = Volts.of(2.0); // full stick up (start low!)
-    public static final Voltage MANUAL_DOWN = Volts.of(1.0); // full stick down (gravity helps)
+    public static final Voltage MANUAL_UP = Volts.of(2); // full stick up (start low!)
+    public static final Voltage MANUAL_DOWN = Volts.of(1); // full stick down (gravity helps)
     public static final Voltage HOLD = Volts.of(0.0); // TODO: volts that keep it from sagging
     public static final double MANUAL_DEADBAND = 0.1; // stick fraction, dimensionless
     // SlewRateLimiter only takes a raw double, so the unit is in the name.
@@ -77,33 +104,37 @@ public final class Constants {
 
     // Caps on the live dashboard values and on the motor's peak voltage, so nothing can ever send
     // full power
-    public static final Voltage MAX_MANUAL = Volts.of(5.0);
-    public static final Voltage MAX_HOLD = Volts.of(2.0);
+    public static final Voltage MAX_MANUAL = Volts.of(12);
+    public static final Voltage MAX_HOLD = Volts.of(12);
 
     // ---- Travel limits (height above the bottom stop)
-    public static final Distance MIN_HEIGHT = Inches.of(0);
+    public static final Distance MIN_HEIGHT = Inches.of(1);
 
     /**
      * Highest SAFE height, a bit below the real top hard stop. The top soft limit uses this.
      * PLACEHOLDER: keep small until measured. Find the real value by driving up slowly and reading
      * "Elevator Height (in)" on the dashboard, then check it with a tape measure.
      */
-    public static final Distance MAX_HEIGHT = Inches.of(2); // TODO measure
+    public static final Distance MAX_HEIGHT = Inches.of(20);
+
+    // Max height while the co-driver holds the right trigger. Must be <= MAX_HEIGHT.
+    public static final Distance TRIGGER_MAX_HEIGHT = Inches.of(14);
 
     // ---- Hard caps for the live dashboard values (Elastic can never go past these)
-    public static final Distance ABSOLUTE_MAX_HEIGHT = MAX_HEIGHT; // TODO real hard-stop limit
+    public static final Distance ABSOLUTE_MAX_HEIGHT = MAX_HEIGHT;
     public static final LinearVelocity ABSOLUTE_MAX_VELOCITY = InchesPerSecond.of(30);
     public static final LinearAcceleration ABSOLUTE_MAX_ACCEL = InchesPerSecond.per(Second).of(60);
 
     // ---- Setpoints (keep them below MAX_HEIGHT, they are clamped to it)
 
     public static final Distance PICKUP = Inches.of(0.0);
-    public static final Distance OVEN = Inches.of(0.25); // TODO measure
-    public static final Distance L1 = Inches.of(0.5); // TODO measure
-    public static final Distance L2 = Inches.of(1.0); // TODO measure
-    public static final Distance L3 = Inches.of(1.5); // TODO measure
+    public static final Distance FEED = Inches.of(0);
+    public static final Distance OVEN = Inches.of(0);
+    public static final Distance L1 = Inches.of(0);
+    public static final Distance L2 = Inches.of(0);
+    public static final Distance L3 = Inches.of(0);
     // Top sits a little below the top soft limit, so it never pushes into the limit.
-    public static final Distance TOP_MARGIN = Inches.of(0.25);
+    public static final Distance TOP_MARGIN = Inches.of(0);
     public static final Distance TOP = MAX_HEIGHT.minus(TOP_MARGIN);
 
     // SAFETY: the top setpoint is blocked until this is true. Set it to true ONLY after
@@ -124,12 +155,12 @@ public final class Constants {
     // Gains. These stay raw doubles because Phoenix wants them in volts per OUTPUT-SHAFT
     // rotation (kP), volts per rot/s (kV), volts per rot/s^2 (kA), and volts (kS, kG).
     // UNTUNED starting values: tune in Phoenix Tuner X, then paste the final numbers here.
-    public static final double kP = 6.0; // volts per rotation of error (lower if it shakes)
+    public static final double kP = 0; // volts per rotation of error (lower if it shakes)
     public static final double kI = 0;
     public static final double kD = 0;
     public static final double kS = 0.0; // volts to just start moving (raise if it stalls short)
-    public static final double kG = HOLD.in(Volts); // volts to hold against gravity
-    public static final double kV = 12.0 / MAX_OUTPUT_RPS; // theoretical starting guess
+    public static final double kG = 0; // volts to hold against gravity
+    public static final double kV = 0; // theoretical starting guess
     public static final double kA = 0;
 
     /*recalc.lc PID VALUES THAT WERE CALCULATED. EXPECTED TO REACH FROM BOTTOM TO TOP IN 2 SECONDS
@@ -166,7 +197,7 @@ public final class Constants {
   public static class PivotConstants {
     // ---- Wiring / direction
     // Flip if the pivot moves toward LOWER angles when the stick is pushed positive
-    public static final boolean INVERTED = false; // TODO verify on blocks
+    public static final boolean INVERTED = false;
 
     // ---- Mechanism
     // Motor turns per turn of the pivot. Dimensionless.
@@ -178,17 +209,17 @@ public final class Constants {
 
     // ---- Manual control (co-driver stick)
     // They can also be changed live on the dashboard (in volts), then copied here.
-    public static final Voltage MANUAL_RAISE = Volts.of(1.0); // full stick toward higher angles
+    public static final Voltage MANUAL_RAISE = Volts.of(2.0); // full stick toward higher angles
     public static final Voltage MANUAL_LOWER = Volts.of(1.0); // full stick toward lower angles
     // Volts that hold the pivot at HORIZONTAL (scaled by cos(angle) everywhere else)
-    public static final Voltage HOLD = Volts.of(0.0); // TODO
+    public static final Voltage HOLD = Volts.of(0); // TODO
     public static final double MANUAL_DEADBAND = 0.1; // stick fraction, dimensionless
     // SlewRateLimiter only takes a raw double, so the unit is in the name.
     public static final double MANUAL_RAMP_VOLTS_PER_SEC = 12.0;
 
     // Caps on the live dashboard values and on the motor's peak voltage, so nothing can ever send
     // full power
-    public static final Voltage MAX_MANUAL = Volts.of(5.0);
+    public static final Voltage MAX_MANUAL = Volts.of(12);
     public static final Voltage MAX_HOLD = Volts.of(2.0);
 
     // ---- Travel limits
@@ -196,27 +227,30 @@ public final class Constants {
     // The pivot must START each power-up resting on its reference stop, which is the LOWEST angle
     // (MIN_ANGLE). Angles increase away from that stop. After every power cycle, press the zero
     // button with the pivot on the stop (the code never resets the position by itself).
-    public static final Angle MIN_ANGLE = Degrees.of(0); // TODO angle at the reference stop
+    public static final Angle MIN_ANGLE = Degrees.of(-84);
 
     /**
      * Highest SAFE angle, a bit before the far hard stop. PLACEHOLDER: keep small until measured.
      */
-    public static final Angle MAX_ANGLE = Degrees.of(30); // TODO measure
+    public static final Angle STARTING_ANGLE = Degrees.of(79);
+
+    public static final Angle MAX_ANGLE = Degrees.of(65);
 
     // ---- Hard caps for the live dashboard values (Elastic can never go past these)
     // Tied to the travel limits above until the real hard-stop angles are measured. Do not widen
     // these (or set them to something like 0 / 360) without measuring: a typo on the dashboard
     // could then move the soft limit past the hard stop. If MIN_ANGLE is set below horizontal,
     // this floor follows it automatically.
-    public static final Angle ABSOLUTE_MIN_ANGLE = MIN_ANGLE; // TODO real hard-stop limit
-    public static final Angle ABSOLUTE_MAX_ANGLE = MAX_ANGLE; // TODO real hard-stop limit
-    public static final AngularVelocity ABSOLUTE_MAX_VELOCITY = DegreesPerSecond.of(180);
-    public static final AngularAcceleration ABSOLUTE_MAX_ACCEL = DegreesPerSecondPerSecond.of(360);
+    public static final Angle ABSOLUTE_MIN_ANGLE = MIN_ANGLE;
+    public static final Angle ABSOLUTE_MAX_ANGLE = MAX_ANGLE;
+    public static final AngularVelocity ABSOLUTE_MAX_VELOCITY = DegreesPerSecond.of(1);
+    public static final AngularAcceleration ABSOLUTE_MAX_ACCEL = DegreesPerSecondPerSecond.of(1);
 
     // ---- Setpoints (keep them between MIN_ANGLE and MAX_ANGLE, they are clamped to it)
-    public static final Angle INTAKE = Degrees.of(5); // TODO measure
-    public static final Angle OVEN = Degrees.of(15); // TODO measure
-    public static final Angle SCORE = Degrees.of(25); // TODO measure
+    public static final Angle INTAKE = Degrees.of(0); // TODO measure
+    public static final Angle FEED = Degrees.of(0); // TODO measure
+    public static final Angle OVEN = Degrees.of(0); // TODO measure
+    public static final Angle SCORE = Degrees.of(0); // TODO measure
 
     // How close counts as "arrived"
     public static final Angle TOLERANCE = Degrees.of(2);
@@ -233,12 +267,12 @@ public final class Constants {
     // volts per rot/s (kV), volts per rot/s^2 (kA), and volts (kS, kG).
     // UNTUNED starting values: tune in Phoenix Tuner X, then paste the final numbers here.
     // (A pivot turns far fewer rotations than an elevator spool, so kP is much bigger.)
-    public static final double kP = 40.0; // volts per rotation of error (about 0.1 V per degree)
+    public static final double kP = 0.0; // volts per rotation of error (about 0.1 V per degree)
     public static final double kI = 0;
     public static final double kD = 0;
     public static final double kS = 0.0; // volts to just start moving (raise if it stalls short)
-    public static final double kG = HOLD.in(Volts); // volts to hold at horizontal (Arm_Cosine)
-    public static final double kV = 12.0 / MAX_OUTPUT_RPS; // theoretical starting guess
+    public static final double kG = 0; // volts to hold at horizontal (Arm_Cosine)
+    public static final double kV = 0; // theoretical starting guess
     public static final double kA = 0;
 
     // Profile limits. Deliberately slow to start.
