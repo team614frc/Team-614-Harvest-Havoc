@@ -71,6 +71,7 @@ public class ManipulatorPivot extends SubsystemBase {
   private static final String kLowerKey = "Pivot Manual Lower Volts";
   private static final String kHoldKey = "Pivot Hold Volts";
   private static final String kIntakeKey = "Pivot Tuning/Intake (deg)";
+  private static final String kFeedKey = "Pivot Tuning/Feed (deg)";
   private static final String kOvenKey = "Pivot Tuning/Oven (deg)";
   private static final String kScoreKey = "Pivot Tuning/Score (deg)";
   private static final String kMinKey = "Pivot Tuning/Min Angle (deg)";
@@ -116,13 +117,15 @@ public class ManipulatorPivot extends SubsystemBase {
     buildConfig();
     applyConfig(pivotMotor);
 
-    // Note: position is deliberately NOT reset here (see the class comment).
+    // The pivot starts each power-up resting at its upper stop, so tell the motor where it is.
+    pivotMotor.setPosition(PivotConstants.STARTING_ANGLE);
 
     // Live-adjustable on the dashboard (clamped where they are read)
     SmartDashboard.putNumber(kRaiseKey, PivotConstants.MANUAL_RAISE.in(Volts));
     SmartDashboard.putNumber(kLowerKey, PivotConstants.MANUAL_LOWER.in(Volts));
     SmartDashboard.putNumber(kHoldKey, PivotConstants.HOLD.in(Volts));
     SmartDashboard.putNumber(kIntakeKey, PivotConstants.INTAKE.in(Degrees));
+    SmartDashboard.putNumber(kFeedKey, PivotConstants.FEED.in(Degrees));
     SmartDashboard.putNumber(kOvenKey, PivotConstants.OVEN.in(Degrees));
     SmartDashboard.putNumber(kScoreKey, PivotConstants.SCORE.in(Degrees));
     SmartDashboard.putNumber(kMinKey, PivotConstants.MIN_ANGLE.in(Degrees));
@@ -255,7 +258,7 @@ public class ManipulatorPivot extends SubsystemBase {
     config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = PivotConstants.MAX_ANGLE.in(Rotations);
     config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = PivotConstants.MIN_ANGLE.in(Rotations);
     config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true; // far limit ON
-    config.SoftwareLimitSwitch.ReverseSoftLimitEnable = false; // stop-side limit OFF until zeroed
+    config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true; // stop-side limit OFF until zeroed
   }
 
   private void applyConfig(TalonFX motor) {
@@ -415,6 +418,10 @@ public class ManipulatorPivot extends SubsystemBase {
   /** Moves to the intake angle (dashboard: Pivot Tuning/Intake). */
   public Command goToIntake() {
     return goToTunable(kIntakeKey, PivotConstants.INTAKE).withName("Pivot Intake");
+  }
+
+  public Command goToFeed() {
+    return goToTunable(kFeedKey, PivotConstants.FEED).withName("Pivot Feed");
   }
 
   /** Moves to the oven angle (dashboard: Pivot Tuning/Oven). */

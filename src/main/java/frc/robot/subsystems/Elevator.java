@@ -66,12 +66,14 @@ public class Elevator extends SubsystemBase {
   private static final String kDownKey = "Elevator Manual Down Volts";
   private static final String kHoldKey = "Elevator Hold Volts";
   private static final String kPickupKey = "Elevator Tuning/Pickup (in)";
+  private static final String kFeedKey = "Elevator Tuning/Feed (in)";
   private static final String kOvenKey = "Elevator Tuning/Oven (in)";
   private static final String kL1Key = "Elevator Tuning/L1 (in)";
   private static final String kL2Key = "Elevator Tuning/L2 (in)";
   private static final String kL3Key = "Elevator Tuning/L3 (in)";
   private static final String kMinKey = "Elevator Tuning/Min Height (in)";
   private static final String kMaxKey = "Elevator Tuning/Max Height (in)";
+  private static final String kTriggerMaxKey = "Elevator Tuning/Trigger Max Height (in)";
   private static final String kVelKey = "Elevator Tuning/Max Speed (in per s)";
   private static final String kAccelKey = "Elevator Tuning/Max Accel (in per s2)";
   private static final String kHomeVoltsKey = "Elevator Tuning/Homing Volts";
@@ -86,6 +88,9 @@ public class Elevator extends SubsystemBase {
   private boolean homingMoved;
   private boolean homingStalled;
   private double homingStallSince = Double.NaN;
+
+  // True while the co-driver holds the right trigger: lowers the max height
+  private boolean heightCapped = false;
 
   // Carriage travel per output-shaft rotation (the spool circumference)
   private static final double kMetersPerRotation =
@@ -138,12 +143,14 @@ public class Elevator extends SubsystemBase {
     SmartDashboard.putNumber(kDownKey, ElevatorConstants.MANUAL_DOWN.in(Volts));
     SmartDashboard.putNumber(kHoldKey, ElevatorConstants.HOLD.in(Volts));
     SmartDashboard.putNumber(kPickupKey, ElevatorConstants.PICKUP.in(Inches));
+    SmartDashboard.putNumber(kFeedKey, ElevatorConstants.FEED.in(Inches));
     SmartDashboard.putNumber(kOvenKey, ElevatorConstants.OVEN.in(Inches));
     SmartDashboard.putNumber(kL1Key, ElevatorConstants.L1.in(Inches));
     SmartDashboard.putNumber(kL2Key, ElevatorConstants.L2.in(Inches));
     SmartDashboard.putNumber(kL3Key, ElevatorConstants.L3.in(Inches));
     SmartDashboard.putNumber(kMinKey, ElevatorConstants.MIN_HEIGHT.in(Inches));
     SmartDashboard.putNumber(kMaxKey, ElevatorConstants.MAX_HEIGHT.in(Inches));
+    SmartDashboard.putNumber(kTriggerMaxKey, ElevatorConstants.TRIGGER_MAX_HEIGHT.in(Inches));
     SmartDashboard.putNumber(kVelKey, ElevatorConstants.MAX_VELOCITY.in(InchesPerSecond));
     SmartDashboard.putNumber(
         kAccelKey, ElevatorConstants.MAX_ACCEL.in(InchesPerSecond.per(Second)));
@@ -179,12 +186,17 @@ public class Elevator extends SubsystemBase {
   }
 
   /** Live max height, capped by ABSOLUTE_MAX_HEIGHT. */
+  /** Live max height, capped by ABSOLUTE_MAX_HEIGHT (and by the trigger cap while it is held). */
   private Distance maxHeight() {
-    return Inches.of(
+    double max =
         MathUtil.clamp(
             dash(kMaxKey, ElevatorConstants.MAX_HEIGHT.in(Inches)),
             0,
-            ElevatorConstants.ABSOLUTE_MAX_HEIGHT.in(Inches)));
+            ElevatorConstants.ABSOLUTE_MAX_HEIGHT.in(Inches));
+    if (heightCapped) {
+      max = Math.min(max, dash(kTriggerMaxKey, ElevatorConstants.TRIGGER_MAX_HEIGHT.in(Inches)));
+    }
+    return Inches.of(max);
   }
 
   /** Live min height, between 0 and the live max. */
@@ -293,7 +305,7 @@ public class Elevator extends SubsystemBase {
     config.SoftwareLimitSwitch.ReverseSoftLimitThreshold =
         toRotations(ElevatorConstants.MIN_HEIGHT).in(Rotations);
     config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true; // top limit ON
-    config.SoftwareLimitSwitch.ReverseSoftLimitEnable = false; // bottom limit OFF until zeroed
+    config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true; // bottom limit OFF until zeroed
   }
 
   private void applyConfig(TalonFX motor) {
@@ -362,6 +374,12 @@ public class Elevator extends SubsystemBase {
             })
         .ignoringDisable(true)
         .withName("Elevator Zero Here");
+  }
+
+  public Command capHeightWhileHeld() {
+    return Commands.startEnd(() -> heightCapped = true, () -> heightCapped = false)
+        .ignoringDisable(true)
+        .withName("Elevator Height Cap");
   }
 
   private void setReverseLimitEnabled(boolean enabled) {
@@ -462,6 +480,10 @@ public class Elevator extends SubsystemBase {
     }
     return goToPosition(() -> maxHeight().minus(ElevatorConstants.TOP_MARGIN))
         .withName("Elevator Top");
+  }
+
+  public Command goToFeed() {
+    return goToTunable(kFeedKey, ElevatorConstants.FEED).withName("Elevator Feed");
   }
 
   public Command goToOven() {
