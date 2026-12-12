@@ -295,7 +295,7 @@ public class Elevator extends SubsystemBase {
     config.SoftwareLimitSwitch.ReverseSoftLimitThreshold =
         toRotations(ElevatorConstants.MIN_HEIGHT).in(Rotations);
     config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true; // top limit ON
-    config.SoftwareLimitSwitch.ReverseSoftLimitEnable = false; // bottom limit OFF until zeroed
+    config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true; // bottom limit OFF until zeroed
   }
 
   private void applyConfig(TalonFX motor) {

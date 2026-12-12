@@ -95,8 +95,8 @@ public final class Constants {
 
     // ---- Manual control (co-driver stick)
     // They can also be changed live on the dashboard (in volts), then copied here.
-    public static final Voltage MANUAL_UP = Volts.of(0); // full stick up (start low!)
-    public static final Voltage MANUAL_DOWN = Volts.of(0); // full stick down (gravity helps)
+    public static final Voltage MANUAL_UP = Volts.of(2); // full stick up (start low!)
+    public static final Voltage MANUAL_DOWN = Volts.of(1); // full stick down (gravity helps)
     public static final Voltage HOLD = Volts.of(0.0); // TODO: volts that keep it from sagging
     public static final double MANUAL_DEADBAND = 0.1; // stick fraction, dimensionless
     // SlewRateLimiter only takes a raw double, so the unit is in the name.
@@ -104,18 +104,18 @@ public final class Constants {
 
     // Caps on the live dashboard values and on the motor's peak voltage, so nothing can ever send
     // full power
-    public static final Voltage MAX_MANUAL = Volts.of(0);
-    public static final Voltage MAX_HOLD = Volts.of(0);
+    public static final Voltage MAX_MANUAL = Volts.of(12);
+    public static final Voltage MAX_HOLD = Volts.of(12);
 
     // ---- Travel limits (height above the bottom stop)
-    public static final Distance MIN_HEIGHT = Inches.of(0);
+    public static final Distance MIN_HEIGHT = Inches.of(1);
 
     /**
      * Highest SAFE height, a bit below the real top hard stop. The top soft limit uses this.
      * PLACEHOLDER: keep small until measured. Find the real value by driving up slowly and reading
      * "Elevator Height (in)" on the dashboard, then check it with a tape measure.
      */
-    public static final Distance MAX_HEIGHT = Inches.of(0); // TODO measure
+    public static final Distance MAX_HEIGHT = Inches.of(20); // TODO measure
 
     // ---- Hard caps for the live dashboard values (Elastic can never go past these)
     public static final Distance ABSOLUTE_MAX_HEIGHT = MAX_HEIGHT; // TODO real hard-stop limit
@@ -209,7 +209,7 @@ public final class Constants {
     public static final Voltage MANUAL_RAISE = Volts.of(2.0); // full stick toward higher angles
     public static final Voltage MANUAL_LOWER = Volts.of(1.0); // full stick toward lower angles
     // Volts that hold the pivot at HORIZONTAL (scaled by cos(angle) everywhere else)
-    public static final Voltage HOLD = Volts.of(0.0); // TODO
+    public static final Voltage HOLD = Volts.of(0); // TODO
     public static final double MANUAL_DEADBAND = 0.1; // stick fraction, dimensionless
     // SlewRateLimiter only takes a raw double, so the unit is in the name.
     public static final double MANUAL_RAMP_VOLTS_PER_SEC = 12.0;
@@ -229,7 +229,9 @@ public final class Constants {
     /**
      * Highest SAFE angle, a bit before the far hard stop. PLACEHOLDER: keep small until measured.
      */
-    public static final Angle MAX_ANGLE = Degrees.of(79); // TODO measure
+    public static final Angle STARTING_ANGLE = Degrees.of(79); // TODO measure
+
+    public static final Angle MAX_ANGLE = Degrees.of(65); // TODO measure
 
     // ---- Hard caps for the live dashboard values (Elastic can never go past these)
     // Tied to the travel limits above until the real hard-stop angles are measured. Do not widen

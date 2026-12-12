@@ -66,8 +66,6 @@ import java.util.function.Supplier;
  */
 public class ManipulatorPivot extends SubsystemBase {
 
-  double voltage = 0.0;
-
   // Dashboard names for the live-adjustable values
   private static final String kRaiseKey = "Pivot Manual Raise Volts";
   private static final String kLowerKey = "Pivot Manual Lower Volts";
@@ -120,7 +118,7 @@ public class ManipulatorPivot extends SubsystemBase {
     applyConfig(pivotMotor);
 
     // The pivot starts each power-up resting at its upper stop, so tell the motor where it is.
-    pivotMotor.setPosition(PivotConstants.MAX_ANGLE);
+    pivotMotor.setPosition(PivotConstants.STARTING_ANGLE);
 
     // Live-adjustable on the dashboard (clamped where they are read)
     SmartDashboard.putNumber(kRaiseKey, PivotConstants.MANUAL_RAISE.in(Volts));
@@ -260,7 +258,7 @@ public class ManipulatorPivot extends SubsystemBase {
     config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = PivotConstants.MAX_ANGLE.in(Rotations);
     config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = PivotConstants.MIN_ANGLE.in(Rotations);
     config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true; // far limit ON
-    config.SoftwareLimitSwitch.ReverseSoftLimitEnable = false; // stop-side limit OFF until zeroed
+    config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true; // stop-side limit OFF until zeroed
   }
 
   private void applyConfig(TalonFX motor) {
@@ -312,8 +310,7 @@ public class ManipulatorPivot extends SubsystemBase {
               double volts =
                   holdVolts() + (stick > 0 ? stick * raise.in(Volts) : stick * lower.in(Volts));
 
-              voltage = volts;
-              pivotMotor.setControl(voltageOut.withOutput(Volts.of(volts)));
+              pivotMotor.setControl(voltageOut.withOutput(Volts.of(limiter.calculate(volts))));
             },
             () -> pivotMotor.stopMotor())
         .beforeStarting(() -> limiter.reset(holdVolts()))
@@ -471,8 +468,6 @@ public class ManipulatorPivot extends SubsystemBase {
   public void periodic() {
     applyLiveLimits();
     SmartDashboard.putNumber("Pivot Angle (deg)", position.refresh().getValue().in(Degrees));
-    // SmartDashboard.putNumber("Voltage Output", volts);
-    System.out.println("voltage output: " + voltage);
     SmartDashboard.putNumber(
         "Pivot Velocity (deg/s)", velocity.refresh().getValue().in(DegreesPerSecond));
     SmartDashboard.putNumber(

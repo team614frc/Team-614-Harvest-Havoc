@@ -14,6 +14,8 @@ import java.io.File;
 import java.util.function.Supplier;
 import swervelib.SwerveDrive;
 import swervelib.parser.SwerveParser;
+import swervelib.telemetry.SwerveDriveTelemetry;
+import swervelib.telemetry.SwerveDriveTelemetry.TelemetryVerbosity;
 
 public class Swerve extends SubsystemBase {
 
@@ -21,6 +23,11 @@ public class Swerve extends SubsystemBase {
   private final SwerveDrive swerveDrive;
 
   public Swerve() {
+    // MUST be set BEFORE createSwerveDrive(). This is what publishes the absolute encoder
+    // values (and everything else) to NetworkTables so Elastic can display them.
+    // Drop to INFO or LOW for competition to save bandwidth/CPU.
+    SwerveDriveTelemetry.verbosity = TelemetryVerbosity.HIGH;
+
     try {
       swerveDrive =
           new SwerveParser(directory)
@@ -31,6 +38,11 @@ public class Swerve extends SubsystemBase {
     } catch (Exception e) {
       throw new RuntimeException(e);
     }
+
+    swerveDrive.setCosineCompensator(false);
+    // Corrects skew that gets worse as angular velocity increases. Start with 0.1.
+    swerveDrive.setAngularVelocityCompensation(true, true, 0.1);
+    swerveDrive.setChassisDiscretization(true, 0.015);
   }
 
   public SwerveDrive getSwerveDrive() {
@@ -42,11 +54,37 @@ public class Swerve extends SubsystemBase {
     return run(() -> swerveDrive.driveFieldOriented(velocity.get()));
   }
 
+  /** Drive robot-oriented. */
+  public void drive(ChassisSpeeds velocity) {
+    swerveDrive.drive(velocity);
+  }
+
   public void zeroGyro() {
     swerveDrive.zeroGyro();
   }
 
   public void lockWheels() {
     swerveDrive.lockPose();
+  }
+
+  /** True for brake mode, false for coast (handy for pushing the robot around in the pits). */
+  public void setMotorBrake(boolean brake) {
+    swerveDrive.setMotorIdleMode(brake);
+  }
+
+  public Pose2d getPose() {
+    return swerveDrive.getPose();
+  }
+
+  public void resetOdometry(Pose2d pose) {
+    swerveDrive.resetOdometry(pose);
+  }
+
+  public Rotation2d getHeading() {
+    return getPose().getRotation();
+  }
+
+  public ChassisSpeeds getRobotVelocity() {
+    return swerveDrive.getRobotVelocity();
   }
 }
